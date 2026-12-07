@@ -1652,7 +1652,7 @@ function doAssign(vid,sid){
     var lbl=corsiaLbl(sid);
     addLog('assign','Vet. '+v.n+' → Stallo '+sid+(lbl?' ('+lbl+')':''),{vid:v.id,sid:sid});bcast('assign',v,sid);sendTelegram('🚌 <b>IL MAURELIO</b>\nVet. <b>'+v.n+'</b>\n📍 Assegnata → '+fmtStall(sid)+(lbl?' ('+lbl+')':''));
     if(o&&old){addLog('assign','Vet. '+o.n+' → Stallo '+old+(corsiaLbl(old)?' ('+corsiaLbl(old)+')':''),{vid:o.id,sid:old});bcast('assign',o,old);sendTelegram('🚌 <b>IL MAURELIO</b>\nVet. <b>'+o.n+'</b>\n📍 Assegnata → '+fmtStall(old)+(corsiaLbl(old)?' ('+corsiaLbl(old)+')':''))}
-    S.sel=v.id;flash(sid);toast('Vet. '+v.n+' → stallo '+sid);openInsp(v.id);
+    if(insp.classList.contains('open'))closeInsp();flash(sid);toast('Vet. '+v.n+' → stallo '+sid);
   }
   if(o&&!old){confirmBox('Stallo '+sid+' occupato','Il mezzo '+o.n+' resterà senza stallo.',go2,'Sostituisci');return}
   go2();
