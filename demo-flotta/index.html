@@ -1578,7 +1578,7 @@ function openTgToken(){
       var t=$('#tgt',M.el).value.trim();if(!/^\d+:[A-Za-z0-9_-]{20,}$/.test(t)){toast('⚠ Token non valido (deve essere tipo 123456:AA…)');return}
       DB.ref('depotrack_config/tg_token').set(t).then(function(){
         TG_TOKEN=t;tgWarned={};$('#tgst',M.el).innerHTML='✅ Token salvato. Invio messaggio di prova…';
-        return fetch('https://api.telegram.org/bot'+t+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:TG_CHATS[0],text:'✅ <b>IL MAURELIO</b>\nTest Telegram da Aurora: funziona.',parse_mode:'HTML'})}).then(function(r){return r.json()}).then(function(j){
+        return fetch('https://api.telegram.org/bot'+t+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:TG_CHATS[0],text:'✅ <b>DepoTrack</b>\nTest Telegram da Aurora: funziona.',parse_mode:'HTML'})}).then(function(r){return r.json()}).then(function(j){
           $('#tgst',M.el).innerHTML=j.ok?'✅ Token salvato e messaggio di prova inviato: controlla Telegram.':'⚠ Token salvato ma Telegram risponde: '+esc(j.description||'errore')+' (controlla il token).'});
       }).catch(function(e){$('#tgst',M.el).innerHTML='⚠ Non riesco a salvare nel database: '+esc(e&&e.message||e)+'. Probabile regola Firebase su depotrack_config.'})
     }}]});
@@ -1593,7 +1593,7 @@ function tgToken(cb){
 function toggleTg(){
   tgOn=!tgOn;try{localStorage.setItem('tg_notify',tgOn?'on':'off')}catch(e){}
   toast(tgOn?'📲 Notifiche Telegram ATTIVE':'📵 Notifiche Telegram disattivate');
-  if(tgOn)sendTelegram('✅ <b>IL MAURELIO</b>\nNotifiche attivate!');
+  if(tgOn)sendTelegram('✅ <b>DepoTrack</b>\nNotifiche attivate!');
   buildMenu();
 }
 var SID_MAP={AREAME:'MET',RIFORN:'RIF',LAVAGG:'LAV',TUNNEL:'TRIF',TORRE:'TOR',UFFICI:'UFF'};
@@ -1650,8 +1650,8 @@ function doAssign(vid,sid){
     if(old)up['assign/'+old]=o?o.id:null;
     DB.ref('depotrack').update(up).catch(werr);
     var lbl=corsiaLbl(sid);
-    addLog('assign','Vet. '+v.n+' → Stallo '+sid+(lbl?' ('+lbl+')':''),{vid:v.id,sid:sid});bcast('assign',v,sid);sendTelegram('🚌 <b>IL MAURELIO</b>\nVet. <b>'+v.n+'</b>\n📍 Assegnata → '+fmtStall(sid)+(lbl?' ('+lbl+')':''));
-    if(o&&old){addLog('assign','Vet. '+o.n+' → Stallo '+old+(corsiaLbl(old)?' ('+corsiaLbl(old)+')':''),{vid:o.id,sid:old});bcast('assign',o,old);sendTelegram('🚌 <b>IL MAURELIO</b>\nVet. <b>'+o.n+'</b>\n📍 Assegnata → '+fmtStall(old)+(corsiaLbl(old)?' ('+corsiaLbl(old)+')':''))}
+    addLog('assign','Vet. '+v.n+' → Stallo '+sid+(lbl?' ('+lbl+')':''),{vid:v.id,sid:sid});bcast('assign',v,sid);sendTelegram('🚌 <b>DepoTrack</b>\nVet. <b>'+v.n+'</b>\n📍 Assegnata → '+fmtStall(sid)+(lbl?' ('+lbl+')':''));
+    if(o&&old){addLog('assign','Vet. '+o.n+' → Stallo '+old+(corsiaLbl(old)?' ('+corsiaLbl(old)+')':''),{vid:o.id,sid:old});bcast('assign',o,old);sendTelegram('🚌 <b>DepoTrack</b>\nVet. <b>'+o.n+'</b>\n📍 Assegnata → '+fmtStall(old)+(corsiaLbl(old)?' ('+corsiaLbl(old)+')':''))}
     if(insp.classList.contains('open'))closeInsp();flash(sid);toast('Vet. '+v.n+' → stallo '+sid);
   }
   if(o&&!old){confirmBox('Stallo '+sid+' occupato','Il mezzo '+o.n+' resterà senza stallo.',go2,'Sostituisci');return}
@@ -1661,7 +1661,7 @@ function placeAt(vid,sid){endPlacing();S.target=null;doAssign(vid,sid)}
 function doLibera(v){
   if(!gate('move')||!v.stall)return;var s=v.stall;
   DB.ref('depotrack/assign/'+s).remove().catch(werr);
-  addLog('libera','Vet. '+v.n+' liberata da Stallo '+s,{vid:v.id,sid:s});bcast('libera',v,s);sendTelegram('↩ <b>IL MAURELIO</b>\nVet. <b>'+v.n+'</b>\n📍 Stallo '+fmtStall(s)+' liberato');
+  addLog('libera','Vet. '+v.n+' liberata da Stallo '+s,{vid:v.id,sid:s});bcast('libera',v,s);sendTelegram('↩ <b>DepoTrack</b>\nVet. <b>'+v.n+'</b>\n📍 Stallo '+fmtStall(s)+' liberato');
   toast('Stallo '+s+' liberato');
 }
 function doTurno(sid,val){
@@ -1685,8 +1685,8 @@ function doStato(v,newS,after){
       if(isFermStato(newS)&&!isFermStato(old))addLog('fermo','Vet. '+v.n+' → '+nm+(motivo?' — '+motivo:''),{vid:v.id,stato:newS});
       else addLog('stato','Vet. '+v.n+' → stato: '+nm,{vid:v.id,stato:newS});
       bcast('stato',v,null,newS);toast('Vet. '+v.n+' → '+nm);
-      if(isFermStato(newS)&&!isFermStato(old))sendTelegram('🚨 <b>IL MAURELIO</b>\nVet. <b>'+v.n+'</b> ('+(v.model||'')+')\n● Nuovo stato: <b>'+nm+'</b>'+(motivo?'\n📝 '+motivo:''));
-      else sendTelegram('🔄 <b>IL MAURELIO</b>\nVet. <b>'+v.n+'</b> ('+(v.model||'')+')\n● Nuovo stato: <b>'+nm+'</b>');
+      if(isFermStato(newS)&&!isFermStato(old))sendTelegram('🚨 <b>DepoTrack</b>\nVet. <b>'+v.n+'</b> ('+(v.model||'')+')\n● Nuovo stato: <b>'+nm+'</b>'+(motivo?'\n📝 '+motivo:''));
+      else sendTelegram('🔄 <b>DepoTrack</b>\nVet. <b>'+v.n+'</b> ('+(v.model||'')+')\n● Nuovo stato: <b>'+nm+'</b>');
       if(after)after();
     });
   }
@@ -2627,7 +2627,7 @@ function sapApply(d,M){
     DB.ref('depotrack_sap_import').set(Date.now()).catch(werr);
     addLog('fermo','Import SAP: '+nF+' ferme'+(nL?', '+nL+' liberate':'')+(d.totP?', '+d.totP+' protette':''));
     toast('✅ '+nF+' ferme'+(nL?' · '+nL+' disponibili':''));
-    if(nF||nL)sendTelegram('🚨 <b>IL MAURELIO</b>\nImport SAP completato\n🔴 '+nF+' vetture ferme'+(nL?'\n🟢 '+nL+' tornate disponibili':'')+(d.totP?'\n🔒 '+d.totP+' stati protetti mantenuti':''));
+    if(nF||nL)sendTelegram('🚨 <b>DepoTrack</b>\nImport SAP completato\n🔴 '+nF+' vetture ferme'+(nL?'\n🟢 '+nL+' tornate disponibili':'')+(d.totP?'\n🔒 '+d.totP+' stati protetti mantenuti':''));
     M.close();
   }
   d.daF.forEach(function(v){
@@ -2668,7 +2668,7 @@ function openReset(){
     Promise.all(jobs).then(function(){
       addLog('reset','↺ Reset eseguito: '+sel.join(', '));
       toast('↺ Reset eseguito ('+sel.length+' voci). Backup scaricato.');
-      sendTelegram('⚠️ <b>IL MAURELIO</b>\\n↺ Reset eseguito: '+sel.join(', '));
+      sendTelegram('⚠️ <b>DepoTrack</b>\\n↺ Reset eseguito: '+sel.join(', '));
       M.close();
     }).catch(function(e){werr(e);b.disabled=false});
   };
@@ -2770,7 +2770,7 @@ function sinApply(nuove,uscIds,M){
     if(Object.keys(up).length)DB.ref('depotrack/assign').update(up).catch(werr);
     add.forEach(function(nv){addLog('nuovo','＋ Vet. '+nv.targa+' entrata in flotta (sinossi SAP): tipologia e posizione da inserire',{vid:nv.id})});
     toast('✅ '+add.length+' nuove · '+out.length+' uscite');
-    if(add.length||out.length)sendTelegram('🚌 <b>IL MAURELIO</b>\nAggiornamento parco da sinossi SAP'+(add.length?'\n➕ '+add.length+' nuove: '+add.map(function(x){return x.targa}).join(', '):'')+(out.length?'\n➖ '+out.length+' uscite: '+out.map(function(x){return x.n}).join(', '):''));
+    if(add.length||out.length)sendTelegram('🚌 <b>DepoTrack</b>\nAggiornamento parco da sinossi SAP'+(add.length?'\n➕ '+add.length+' nuove: '+add.map(function(x){return x.targa}).join(', '):'')+(out.length?'\n➖ '+out.length+' uscite: '+out.map(function(x){return x.n}).join(', '):''));
     M.close();
   },false);
 }
@@ -2888,7 +2888,7 @@ function openAI(){
   }
   function send(){var t=inp.value.trim();if(!t)return;inp.value='';ask(t)}
   $('#ai-go',M.el).onclick=send;inp.onkeydown=function(e){if(e.key==='Enter')send()};
-  add('b','Ciao! Sono l\'assistente del Maurelio 🚌\nPosso rispondere sul deposito ed eseguire azioni come spostare vetture o liberare stalli.\nCosa vuoi sapere? (scrivi "aiuto" per l\'elenco)');
+  add('b','Ciao! Sono l\'assistente di DepoTrack 🚌\nPosso rispondere sul deposito ed eseguire azioni come spostare vetture o liberare stalli.\nCosa vuoi sapere? (scrivi "aiuto" per l\'elenco)');
   setTimeout(function(){inp.focus()},200);
 }
 function aiAnswer(q){
