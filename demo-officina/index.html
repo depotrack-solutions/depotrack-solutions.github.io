@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DepoTrack Officina — Demo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+*{box-sizing:border-box;}
+:root{--acc:#FFBE0B;--hov:#E6AB00;--tint:#FFF3CC;--sub:#5C4300;--strong:#FFBE0B;--alt:#FFBE0B;--glow:rgba(255,190,11,.35);--dark:#2A2312;--dl:#43391F;--dh:#382E19;--nav:#CDBF9B;--navh:#F3E7C4;--navdim:#A8986F;--bg:#F7F1E1;--card:#FFFBF0;--bor:#E6DBBE;--line:#F0E8D2;--rh:#FBF3DC;--hint:#FFF8E1;--mut:#7A6B4A;--btn:#FFBE0B;--btntx:#2A2312;}
+.notif-row{display:flex; align-items:center; gap:10px; padding:10px 6px; border-bottom:1px solid var(--line); font-size:13px;}
+.notif-row .grow{flex:1; min-width:0;}
+.notif-row small{display:block; color:var(--mut); font-size:11px;}
+.btn-mini{padding:7px 12px; border-radius:6px; border:1px solid var(--dark); background:transparent; color:var(--dark); font:600 12px 'IBM Plex Sans',sans-serif; cursor:pointer; white-space:nowrap;}
+.btn-mini:hover{background:var(--tint);}
+.btn-mini.done{border-color:var(--bor); color:var(--mut); cursor:default; background:transparent;}
+.seg{display:flex; gap:6px; margin-bottom:12px;}
+.seg button{flex:1; padding:9px; border-radius:6px; border:2px solid var(--bor); background:transparent; font:600 13px 'IBM Plex Sans',sans-serif; color:var(--dark); cursor:pointer;}
+.seg button.on{border-color:var(--strong); background:var(--tint);}
+.bubble{background:#DCF8C6; color:#1B2A17; border-radius:12px 12px 12px 2px; padding:10px 12px; font-size:13.5px; line-height:1.45; white-space:pre-wrap;}
+.mailbox{background:#fff; color:#222; border:1px solid var(--bor); border-radius:8px; padding:12px; font-size:13px; line-height:1.5;}
+.mailbox hr{border:none; border-top:1px solid #eee; margin:8px 0;}
+.msg-note{font-size:11.5px; color:var(--mut); margin-top:10px;}
+.pal-pop.notif{width:380px;}
+.tb-actions{display:flex; align-items:center; gap:10px;}
+.btn-pal{display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:6px; border:2px solid var(--dark); background:transparent; color:var(--dark); font:600 13px 'IBM Plex Sans',sans-serif; cursor:pointer; white-space:nowrap;}
+.btn-pal:hover{background:rgba(255,255,255,.35);}
+.pal-chip{display:inline-flex; width:26px; height:16px; border-radius:4px; overflow:hidden; border:1px solid rgba(0,0,0,.25); flex:none;}
+.pal-chip i{flex:1;}
+.pal-pop{display:none; position:fixed; top:84px; right:32px; width:310px; max-height:calc(100vh - 110px); overflow:auto; background:var(--card); border:1px solid var(--bor); border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,.3); padding:10px; z-index:15;}
+.pal-pop.open{display:block;}
+.pal-pop h4{margin:4px 6px 8px; font:600 10px 'IBM Plex Mono',monospace; letter-spacing:.06em; color:var(--mut); text-transform:uppercase;}
+.pal-opt{display:flex; align-items:center; gap:12px; width:100%; padding:10px; border:2px solid transparent; border-radius:8px; background:transparent; cursor:pointer; text-align:left; font:500 13.5px 'IBM Plex Sans',sans-serif; color:var(--dark);}
+.pal-opt:hover{background:var(--rh);}
+.pal-opt.active{border-color:var(--strong); background:var(--tint);}
+.pal-opt .pal-chip{width:64px; height:28px; border-radius:6px;}
+.pal-opt small{display:block; font:400 10.5px 'IBM Plex Mono',monospace; color:var(--mut);}
+@media (max-width: 860px){
+  .topbar .tb-actions{width:100%;}
+  .topbar .tb-actions{flex-wrap:wrap;}
+  .topbar .tb-actions .btn-primary{flex:1 1 100%; width:auto; order:3;}
+  .btn-pal{padding:12px 14px; flex:1; justify-content:center;}
+  .pal-pop.notif{width:auto;}
+  .pal-pop{top:auto; left:16px; right:16px; bottom:16px; width:auto; max-height:70vh;}
+}
+
+body{margin:0; background:linear-gradient(180deg,var(--acc) 0,var(--acc) 220px,var(--dark) 220px,var(--dark) 100%); font-family:'IBM Plex Sans',sans-serif; min-height:100vh;}
+.app{width:100%; max-width:1440px; min-height:900px; margin:0 auto; background:var(--bg); display:flex; color:var(--dark);}
+.navitem{display:flex; align-items:center; gap:10px; padding:10px 12px; color:var(--nav); font-size:13px; border-radius:6px; cursor:pointer; transition:.15s;}
+.navitem:hover{background:var(--dh); color:var(--navh);}
+.navitem.active{background:var(--acc); color:var(--dark); font-weight:600;}
+.navitem.active:hover{background:var(--acc); color:var(--dark);}
+.panel{display:none;}
+.panel.active{display:flex; flex-direction:column; gap:24px; flex-grow:1;}
+.pill{font:600 10.5px 'IBM Plex Mono',monospace; padding:2px 8px; border-radius:10px;}
+.tile{background:var(--card); border:1px solid var(--bor); border-radius:8px; padding:16px 18px; cursor:pointer; transition:.15s;}
+.tile:hover{border-color:var(--strong); transform:translateY(-1px);}
+.tile.filtering{outline:2px solid var(--strong);}
+.row{display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; padding:12px 18px; font-size:13px; align-items:center; border-bottom:1px solid var(--line);}
+.row:last-child{border-bottom:none;}
+.row:hover{background:var(--rh);}
+.btn-primary{display:flex; align-items:center; gap:8px; padding:8px 16px; background:var(--btn); border-radius:6px; color:var(--btntx); font-weight:600; font-size:13px; cursor:pointer; border:none; font-family:inherit; transition:.15s;}
+.btn-primary:hover{background:var(--hov);}
+.btn-secondary{padding:8px 16px; border-radius:6px; border:1px solid var(--bor); background:#fff; font-family:inherit; font-size:13px; cursor:pointer;}
+.btn-secondary:hover{border-color:var(--strong); color:var(--dark); background:var(--tint);}
+.modal-backdrop{display:none; position:fixed; inset:0; background:rgba(20,23,15,.45); align-items:center; justify-content:center; z-index:10;}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--card); border-radius:10px; padding:24px 28px; width:360px; box-shadow:0 20px 50px rgba(0,0,0,.25);}
+.modal h3{margin:0 0 16px; font-family:'Barlow Condensed',sans-serif; font-size:20px; text-transform:uppercase;}
+.field{margin-bottom:14px;}
+.field label{display:block; font:500 10px 'IBM Plex Mono',monospace; letter-spacing:.05em; color:var(--mut); text-transform:uppercase; margin-bottom:5px;}
+.field input, .field select{width:100%; padding:9px 10px; border:1px solid var(--bor); border-radius:6px; font:13px 'IBM Plex Sans',sans-serif; background:#fff;}
+.modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:18px;}
+.toast{position:fixed; bottom:24px; right:24px; background:var(--dark); color:var(--bg); padding:12px 20px; border-radius:8px; font-size:13px; box-shadow:0 10px 30px rgba(0,0,0,.3); opacity:0; transform:translateY(10px); transition:.25s; z-index:20;}
+.toast.show{opacity:1; transform:translateY(0);}
+.ptitle{display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px;}
+.demo-tag{font:600 10px 'IBM Plex Mono',monospace; letter-spacing:.06em; padding:3px 9px; border-radius:10px; background:var(--dark); color:var(--acc); white-space:nowrap;}
+.panel-head{border-left:4px solid var(--alt); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:12px 18px; border-bottom:1px solid var(--bor); font-weight:600; font-size:13.5px;}
+.hint{border-left:4px solid var(--alt); padding:8px 18px; font-size:11.5px; color:var(--mut); background:var(--hint); border-bottom:1px solid var(--line);}
+.row.clickable{cursor:pointer;}
+.row.clickable:hover, .row.clickable:active{background:var(--tint);}
+.btn-danger{padding:9px 14px; border:1px solid #A33A2A; border-radius:6px; background:#FBE3E0; color:#A33A2A; font:600 13px 'IBM Plex Sans',sans-serif; cursor:pointer; margin-right:auto;}
+.modal{max-height:90vh; overflow:auto;}
+.field input, .field select{font-size:16px;}
+.tag-head{display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; padding:10px 18px; font:500 9.5px 'IBM Plex Mono',monospace; letter-spacing:.05em; color:var(--mut); text-transform:uppercase; border-bottom:1px solid var(--line);}
+
+/* --- piazzale drag & drop --- */
+.legend{display:flex; gap:18px; font-size:12px; color:var(--mut); align-items:center;}
+.legend span{display:inline-flex; align-items:center; gap:6px;}
+.dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+.yard-wrap{display:flex; gap:20px; align-items:flex-start; flex-grow:1; min-height:0;}
+.pool{width:220px; flex:none; background:var(--card); border:1px solid var(--bor); border-radius:8px; overflow:hidden;}
+.pool h2{font-size:13px; font-weight:600; padding:14px 16px; margin:0; border-bottom:1px solid var(--bor);}
+.pool-body{padding:12px; display:flex; flex-direction:column; gap:8px; min-height:80px;}
+.pool-body.dragover{background:#F7DFC4;}
+.yard{flex-grow:1; background:var(--card); border:1px solid var(--bor); border-radius:8px; padding:20px; overflow:auto;}
+.yard h2{font-size:13px; font-weight:600; margin:0 0 14px;}
+.grid{display:grid; grid-template-columns:repeat(6, 1fr); gap:12px;}
+.slot{position:relative; min-height:78px; border:2px dashed var(--bor); border-radius:8px; padding:6px; background:#fff; transition:.15s;}
+.slot.dragover{border-color:var(--strong); background:var(--tint);}
+.slot .slot-label{position:absolute; top:4px; right:8px; font:500 9px 'IBM Plex Mono',monospace; color:var(--nav); letter-spacing:.05em;}
+.vcard{background:var(--card); border:1px solid var(--bor); border-left:4px solid var(--mut); border-radius:6px; padding:8px 10px; cursor:grab; font-size:12.5px; box-shadow:0 1px 2px rgba(0,0,0,.04);}
+.vcard:active{cursor:grabbing;}
+.vcard.dragging{opacity:.35;}
+.vcard .targa{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px;}
+.vcard .modello{color:var(--mut); font-size:11px; margin-top:1px;}
+.vcard .pillmini{display:inline-block; margin-top:5px; font:600 9.5px 'IBM Plex Mono',monospace; padding:1px 7px; border-radius:9px;}
+.vcard.stato-wait{border-left-color:#A39468;} .vcard.stato-wait .pillmini{background:#EFE8D3; color:#6B5D3A;}
+.vcard.stato-work{border-left-color:#C99500;} .vcard.stato-work .pillmini{background:#FBEBC0; color:#7A5A00;}
+.vcard.stato-warn{border-left-color:#8A4B0F;} .vcard.stato-warn .pillmini{background:#F7DFC4; color:#8A4B0F;}
+.vcard.stato-ok{border-left-color:#2F6B18;} .vcard.stato-ok .pillmini{background:#E3F2DA; color:#2F6B18;}
+.vcard.stato-done{border-left-color:#8C8880;} .vcard.stato-done .pillmini{background:#E8E6E1; color:#5F5C55;}
+.vcard.stato-bad{border-left-color:#A33A2A;} .vcard.stato-bad .pillmini{background:#FBE3E0; color:#A33A2A;}
+.slot.post{border:2px solid var(--strong); background:var(--tint);}
+.slot.post .slot-label{color:var(--sub); font-weight:600;}
+.nv{flex:1;}
+.slot{padding-top:20px;}
+.vcard.selected{outline:3px solid var(--strong); box-shadow:0 0 0 5px var(--glow);}
+
+.lg-box{padding:6px 6px 4px;}
+.lg-box label{display:block; font:600 10px 'IBM Plex Mono',monospace; letter-spacing:.06em; color:var(--mut); text-transform:uppercase; margin:6px 0;}
+.lg-box input[type=text]{width:100%; padding:10px; border:1px solid var(--bor); border-radius:8px; background:var(--card); color:var(--dark); font:500 16px 'IBM Plex Sans',sans-serif; box-sizing:border-box;}
+.lg-row{display:flex; gap:8px; margin-top:10px;}
+.lg-row button{flex:1; padding:11px 10px; border-radius:8px; border:2px solid var(--dark); background:var(--dark); color:var(--acc); font:600 13px 'IBM Plex Sans',sans-serif; cursor:pointer;}
+.lg-row button.sec{background:transparent; color:var(--dark);}
+.lg-prev{margin-top:10px; min-height:44px; display:flex; align-items:center; justify-content:center; background:var(--dark); border-radius:8px; padding:8px;}
+.lg-prev img{max-height:40px; max-width:100%; background:#fff; border-radius:6px; padding:3px;}
+.lg-prev span{font:500 12px 'IBM Plex Sans',sans-serif; color:var(--navdim);}
+.lg-hint{font:400 11.5px 'IBM Plex Sans',sans-serif; color:var(--mut); margin:10px 2px 2px; line-height:1.4;}
+/* --- sfondi (trama come maschera, colore = palette) --- */
+.bg-layer{position:fixed; inset:0; z-index:0; pointer-events:none; display:none; background-color:var(--dark); -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; -webkit-mask-size:cover; mask-size:cover;}
+body.hasbg{background:var(--bg);}
+body.hasbg .bg-layer{display:block;}
+body.hasbg .app{background:transparent; position:relative; z-index:1;}
+.bgt{position:relative; width:64px; height:40px; border-radius:6px; background:var(--bg); border:1px solid var(--bor); overflow:hidden; flex:none;}
+.bgt i[data-t='']{display:none;}
+.bgt i{position:absolute; inset:0; background-color:var(--dark); -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; -webkit-mask-size:cover; mask-size:cover;}
+.bgt.tile i{-webkit-mask-repeat:repeat; mask-repeat:repeat; -webkit-mask-size:30px 30px; mask-size:30px 30px;}
+.bg-slider{padding:8px 10px 10px; border-bottom:1px solid var(--line); margin-bottom:6px;}
+.bg-slider label{display:flex; justify-content:space-between; font:600 10px 'IBM Plex Mono',monospace; letter-spacing:.06em; color:var(--mut); text-transform:uppercase; margin-bottom:8px;}
+.bg-slider input{width:100%; accent-color:var(--strong);}
+
+/* --- responsive: iPhone e schermi stretti --- */
+@media (max-width: 860px){
+  html, body{overflow-x:hidden;}
+  body{background:var(--bg);}
+  .app{flex-direction:column; min-height:100vh;}
+  .sidebar{width:100% !important; flex-direction:row !important; align-items:center; padding:0 !important; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .sb-logo{padding:10px 12px !important; border-bottom:none !important; flex:none;}
+  .sb-nav{flex-direction:row !important; padding:8px 8px 8px 0 !important; gap:4px !important; flex:none;}
+  .navitem{white-space:nowrap; padding:10px 12px; flex:none;}
+  .sb-foot{display:none !important;}
+  .topbar{padding:14px 16px !important; flex-wrap:wrap; gap:10px;}
+  .ptitle{font-size:20px !important;}
+  .topbar > div:first-child{width:100%;}
+  .demo-tag{margin-left:auto;}
+  .topbar .btn-primary{width:100%; justify-content:center; padding:12px 16px;}
+  .content{padding:16px !important;}
+  .tiles{grid-template-columns:repeat(2, 1fr) !important; gap:10px !important;}
+  .dash-grid{grid-template-columns:1fr !important;}
+  .tag-head{display:none;}
+  .row{grid-template-columns:1fr 1fr; gap:6px 12px; padding:12px 14px;}
+  .legend{flex-wrap:wrap; gap:8px 14px;}
+  .yard-wrap{flex-direction:column; width:100%;}
+  .pool{width:100%;}
+  .yard{width:100%; padding:12px;}
+  .grid{grid-template-columns:repeat(3, 1fr); gap:8px;}
+  .slot{min-height:88px; padding:4px;}
+  .modal{width:calc(100% - 32px); padding:20px;}
+  .field input, .field select{font-size:16px;}
+  .toast{left:16px; right:16px; bottom:16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+
+<div class="app">
+
+  <div class="sidebar" style="width: 216px; flex: none; background: var(--dark); display: flex; flex-direction: column; padding: 24px 0;">
+    <div class="sb-logo" style="display: flex; align-items: center; gap: 10px; padding: 0 20px 24px; border-bottom: 1px solid var(--dl);">
+      <!-- nessun logo fornito: cerchio con iniziale -->
+      <div id="brandLogo" style="width:34px; height:34px; border-radius:50%; overflow:hidden; background:var(--acc); color:var(--dark); display:flex; align-items:center; justify-content:center; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:18px;">O</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; color: var(--bg); line-height: 1.1;"><span id="brandNome">OFFICINA DEMO</span><br/><span id="brandTag" style="font-size: 9px; font-weight: 500; letter-spacing: .08em; color: var(--navdim);">GESTIONE FLOTTA</span></div>
+    </div>
+    <div class="sb-nav" style="display: flex; flex-direction: column; gap: 2px; padding: 20px 12px;">
+      <div class="navitem active" data-panel="dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="nv" data-nv="dashboard">Dashboard</span>
+      </div>
+      <div class="navitem" data-panel="veicoli">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6"/><rect x="2" y="13" width="20" height="6" rx="1"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
+        <span class="nv" data-nv="veicoli">Veicoli</span>
+      </div>
+      <div class="navitem" data-panel="piazzale">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        <span class="nv" data-nv="piazzale">Piazzale</span>
+      </div>
+      <div class="navitem" data-panel="prenotazioni">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+        <span class="nv" data-nv="prenotazioni">Prenotazioni</span>
+      </div>
+      <div class="navitem" data-panel="manutenzioni">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span class="nv" data-nv="manutenzioni">Scadenze e manutenzioni</span>
+      </div>
+      <div class="navitem" data-panel="autisti">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4 15l6-2.5M20 15l-6-2.5"/></svg>
+        <span class="nv" data-nv="autisti">Autisti e turni</span>
+      </div>
+      <div class="navitem" data-panel="clienti">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nv" data-nv="clienti">Clienti</span>
+      </div>
+    </div>
+    <div class="sb-foot" style="margin-top: auto; padding: 16px 20px; border-top: 1px solid var(--dl); font: 500 9.5px 'IBM Plex Mono', monospace; letter-spacing: .05em; color: var(--navdim);">
+      POWERED BY<br/><span style="color:var(--acc);">DEPOTRACK SOLUTIONS</span>
+    </div>
+  </div>
+
+  <div class="main" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0;">
+
+    <div class="topbar" style="display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; border-bottom: 3px solid var(--dark); background: var(--acc);">
+      <div>
+        <div class="ptitle" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; text-transform: uppercase; letter-spacing: .01em; color: var(--dark);"><span id="pageTitle">Dashboard officina</span><span class="demo-tag">DEMO · DATI DI ESEMPIO</span></div>
+        <div id="pageSub" style="font-size: 12.5px; color: var(--sub); margin-top: 2px;">dati fittizi a scopo dimostrativo</div>
+      </div>
+      <div class="tb-actions">
+        <button class="btn-pal" id="btnNotif" aria-haspopup="true">🔔 <span id="notifN">0</span></button>
+        <button class="btn-pal" id="btnPalette" aria-haspopup="true">🎨 Palette</button>
+        <button class="btn-pal" id="btnBg" aria-haspopup="true">🖼 Sfondo</button>
+        <button class="btn-pal" id="btnLogo" aria-haspopup="true">🏷 Logo</button>
+        <button class="btn-pal" id="btnTipo" aria-haspopup="true">🔧 Tipo</button>
+        <button class="btn-primary" id="btnNuova" style="background:var(--dark); color:var(--acc);">+ Nuovo ordine</button>
+      </div>
+    </div>
+
+    <div class="content" style="flex-grow: 1; padding: 28px 32px; display: flex; flex-direction: column; overflow: auto;">
+
+      <!-- DASHBOARD PANEL -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="tiles" id="tiles" style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;"></div>
+
+        <div id="alertBar" style="background:var(--tint); border:1px solid var(--strong); border-left:5px solid var(--strong); border-radius:8px; padding:12px 18px; font-size:13px; color:var(--sub); display:none;"></div>
+
+        <div class="dash-grid" style="flex-grow: 1; display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; min-height: 0;">
+
+          <div style="background:var(--card); border:1px solid var(--bor); border-radius:8px; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding: 14px 18px; border-bottom:1px solid var(--bor); font-weight:600; font-size:13.5px;"><span id="ordTitolo"></span> <span id="filterLabel" style="font-weight:400; color:var(--mut); font-size:12px;"></span></div>
+            <div class="tag-head" data-th="ord"></div>
+            <div id="fleetTable"></div>
+          </div>
+
+          <div style="background:var(--card); border:1px solid var(--bor); border-radius:8px; display:flex; flex-direction:column; overflow:hidden;">
+            <div style="padding: 14px 18px; border-bottom:1px solid var(--bor); font-weight:600; font-size:13.5px;"><span class="agendaTit"></span></div>
+            <div id="bookingsList" style="padding: 14px 18px; display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- VEICOLI PANEL -->
+      <div class="panel" id="panel-veicoli">
+        <div style="background:var(--card); border:1px solid var(--bor); border-radius:8px; overflow:hidden;">
+          <div class="panel-head"><span id="ordPanTit"></span><button class="btn-primary" id="btnNuovoVeicolo"></button></div>
+          <div class="hint">Tocca una riga per modificarla o eliminarla.</div>
+          <div class="tag-head" data-th="ord"></div>
+          <div id="fleetTableFull"></div>
+        </div>
+      </div>
+
+      <!-- PIAZZALE PANEL -->
+      <div class="panel" id="panel-piazzale">
+        <div class="legend">
+          <span id="legendItems" style="display:flex; gap:18px; flex-wrap:wrap;"></span>
+          <span style="margin-left:auto;"><button class="btn-secondary" id="btnResetYard">Reset layout</button></span>
+        </div>
+        <div class="yard-wrap">
+          <div class="pool">
+            <h2>Da assegnare</h2>
+            <div class="pool-body" id="pool"></div>
+          </div>
+          <div class="yard">
+            <h2 id="yardTit"></h2>
+            <div class="grid" id="grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRENOTAZIONI PANEL -->
+      <div class="panel" id="panel-prenotazioni">
+        <div style="background:var(--card); border:1px solid var(--bor); border-radius:8px; overflow:hidden;">
+          <div style="padding: 14px 18px; border-bottom:1px solid var(--bor); font-weight:600; font-size:13.5px;"><span class="agendaTit"></span></div>
+          <div id="bookingsListFull" style="padding: 14px 18px; display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+      </div>
+
+      <!-- SCADENZE E MANUTENZIONI PANEL -->
+      <div class="panel" id="panel-manutenzioni">
+        <div style="background:var(--card); border:1px solid var(--bor); border-radius:8px; overflow:hidden;">
+          <div class="panel-head"><span>Richiami clienti <span style="font-weight:400; color:var(--mut); font-size:12px;">· ordinati per urgenza</span></span><button class="btn-primary" id="btnNuovaScad">+ Nuovo richiamo</button></div>
+          <div class="hint">Tocca un richiamo per modificarlo, rinnovarlo (cambia la data) o eliminarlo.</div>
+          <div class="tag-head"><div>Mezzo · cliente</div><div>Richiamo</div><div>Scadenza</div><div>Stato</div></div>
+          <div id="scadenzeTable"></div>
+        </div>
+      </div>
+
+      <!-- AUTISTI PANEL -->
+      <div class="panel" id="panel-autisti">
+        <div style="background:var(--card); border:1px solid var(--bor); border-radius:8px; overflow:hidden;">
+          <div class="panel-head"><span>Meccanici e turni</span><button class="btn-primary" id="btnNuovoAutista">+ Nuovo meccanico</button></div>
+          <div class="hint">Tocca un meccanico per modificare turno, ordine assegnato, ore e abilitazione.</div>
+          <div class="tag-head"><div>Meccanico</div><div>Turno · ordine</div><div>Ore settimana (max 40)</div><div>Abilitazione</div></div>
+          <div id="autistiTable"></div>
+        </div>
+      </div>
+
+      <!-- CLIENTI PANEL -->
+      <div class="panel" id="panel-clienti">
+        <div style="background:var(--card); border:1px solid var(--bor); border-radius:8px; overflow:hidden;">
+          <div style="padding: 14px 18px; border-bottom:1px solid var(--bor); font-weight:600; font-size:13.5px;">Clienti e mezzi di esempio</div>
+          <div class="tag-head"><div>Cliente</div><div>Mezzi</div><div>Ultimo intervento</div><div>Interventi nell'anno</div></div>
+          <div id="clientiTable"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="modalVeicolo">
+  <div class="modal">
+    <h3 id="mvTitolo">Modifica ordine</h3>
+    <div class="field"><label>Targa</label><input id="oTarga" type="text" list="dlTarghe" autocapitalize="characters" autocomplete="off"><datalist id="dlTarghe"></datalist></div>
+    <div class="field"><label>Modello</label><input id="oModello" type="text" autocomplete="off"></div>
+    <div class="field"><label>Cliente</label><input id="oCliente" type="text" list="dlClienti" autocomplete="off" placeholder="Nome cliente"><datalist id="dlClienti"></datalist></div>
+    <div class="field" id="oNotaWrap"><label id="oNotaLbl">Note mezzo</label><input id="oNota" type="text" autocomplete="off"></div>
+    <div class="field"><label id="oIntLbl">Intervento</label><input id="oInterv" type="text" list="dlInterv" autocomplete="off"><datalist id="dlInterv"></datalist></div>
+    <div class="field"><label id="oExtraLbl">Dettagli</label><input id="oExtra" type="text" autocomplete="off"></div>
+    <div class="field"><label id="oStatoLbl">Stato</label><select id="oStato"></select></div>
+    <div class="field"><label>Ora di arrivo</label><input id="oOra" type="text" placeholder="es. 08:30"></div>
+    <div class="field"><label id="oConsLbl">Consegna prevista</label><input id="oCons" type="text" placeholder="es. oggi 17:00"></div>
+    <div class="field"><label>Importo (€)</label><input id="oImp" type="number" inputmode="decimal" min="0" step="0.01"></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="mvElimina">Elimina</button>
+      <button class="btn-secondary" id="mvAnnulla">Annulla</button>
+      <button class="btn-primary" id="mvSalva">Salva</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalScadenza">
+  <div class="modal">
+    <h3 id="msTitolo">Modifica richiamo</h3>
+    <div class="field"><label>Mezzo e cliente</label><select id="msVeicolo"></select></div>
+    <div class="field"><label>Richiamo</label><input id="msTipo" type="text" list="msTipi" placeholder="es. Tagliando" autocomplete="off"><datalist id="msTipi"></datalist></div>
+    <div class="field"><label>Data scadenza</label><input id="msData" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="msElimina">Elimina</button>
+      <button class="btn-secondary" id="msAnnulla">Annulla</button>
+      <button class="btn-primary" id="msSalva">Salva</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalAutista">
+  <div class="modal">
+    <h3 id="aTitolo">Modifica meccanico</h3>
+    <div class="field"><label>Nome</label><input id="aNome" type="text"></div>
+    <div class="field"><label>Turno</label><select id="aTurno"></select></div>
+    <div class="field"><label>Ordine assegnato</label><select id="aMezzo"></select></div>
+    <div class="field"><label>Ore lavorate questa settimana</label><input id="aOre" type="number" inputmode="decimal" min="0" max="60" step="0.5"></div>
+    <div class="field"><label id="aCertLbl">Scadenza abilitazione</label><input id="aPatente" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="aElimina">Elimina</button>
+      <button class="btn-secondary" id="aAnnulla">Annulla</button>
+      <button class="btn-primary" id="aSalva">Salva</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="pal-pop notif" id="notifPop" role="menu">
+  <h4>Richiami e scadenze · entro 30 giorni</h4>
+  <div id="notifList"></div>
+  <button class="btn-primary" id="notifTutti" style="width:100%; justify-content:center; margin-top:10px;">Invia tutti i promemoria</button>
+  <div class="msg-note">Simulazione: in produzione i messaggi partono in automatico 30 giorni prima, via WhatsApp o email.</div>
+</div>
+
+
+<div class="modal-backdrop" id="modalMsg">
+  <div class="modal">
+    <h3>Anteprima promemoria</h3>
+    <div class="seg"><button data-ch="wa" class="on">WhatsApp</button><button data-ch="em">Email</button></div>
+    <div id="msgPreview"></div>
+    <div class="msg-note" id="msgNote"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="msgAnnulla">Annulla</button>
+      <button class="btn-primary" id="msgInvia">Invia (simulato)</button>
+    </div>
+  </div>
+</div>
+
+<div class="pal-pop" id="tipoPop" role="menu"><h4>Tipo di attività · tocca per cambiare</h4><div id="tipoList"></div></div>
+
+<div class="pal-pop" id="palPop" role="menu"><h4>Palette colori · tocca per provare</h4><div id="palList"></div></div>
+
+<div class="pal-pop" id="logoPop" role="menu"><h4>Logo e nome azienda</h4><div class="lg-box"><label for="lgNome">Nome azienda</label><input type="text" id="lgNome" maxlength="40" autocomplete="off" placeholder="Nome azienda"><div class="lg-prev" id="lgPrev"><span>Nessun logo caricato</span></div><div class="lg-row"><button id="lgCarica">Carica logo</button><button class="sec" id="lgToglie">Rimuovi</button></div><input type="file" id="lgFile" accept="image/*" style="display:none"><div class="lg-hint">Scegli un PNG (meglio con sfondo trasparente) o un'immagine dalla galleria. Resta salvato su questo dispositivo.</div></div></div>
+
+<div class="pal-pop" id="bgPop" role="menu"><h4>Sfondo · colore dalla palette</h4><div class="bg-slider" id="bgSlider"><label><span>Intensità</span><span id="bgVal">20%</span></label><input type="range" id="bgRange" min="5" max="90" step="1" value="20"></div><div id="bgList"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// SFONDI — trame in scala di grigio usate come maschera: il colore arriva dalla palette attiva (var --dark).
+// Ogni voce ha un'opacità di partenza già tarata; dallo slider si può regolare.
+// Per aggiungere immagini: vedi la procedura nella skill (data URI WebP con alfa, campo src).
+const BGS = {
+  griglia:{nome:'Griglia tecnica', op:0.30, tile:true, src:'data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g stroke='#000' fill='none'><path d='M0 60H120M60 0V120' stroke-width='1'/><path d='M0 0L120 120M120 0L0 120' stroke-width='.8' stroke-dasharray='4 5' opacity='.6'/><path d='M50 60H70M60 50V70' stroke-width='2.6'/></g></svg>")},
+};
+</script>
+
+<script>
+// ============================================================
+// CONFIGURAZIONE CLIENTE — per una nuova demo basta cambiare questo blocco
+// ============================================================
+const CONFIG = {
+  id: 'officina',                 // chiave interna (memorizza palette, sfondo, logo, nome e tipo). Diversa da quella del gemello flotte!
+  nome: 'OFFICINA DEMO',          // nome mostrato nella sidebar e nei messaggi (modificabile dal pulsante Logo)
+  sigla: 'O',                     // iniziale nel cerchio se non c'è il logo (segue il nome)
+  citta: '',                      // vuoto = non mostrata
+  tipo: 'meccanica',              // meccanica | gommista | revisione | carrozzeria (cambiabile live dal pulsante Tipo)
+  titolo: 'DepoTrack Officina — Demo',
+  sfondoIniziale: 'griglia',     // '' = nessuno; oppure una chiave di BGS
+  paletteIniziale: 'turmeric'     // vedi l'elenco PAL
+};
+
+// ============================================================
+// UTILITÀ
+// ============================================================
+function toIso(d) { const z = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + z(d.getMonth()+1) + '-' + z(d.getDate()); }
+function isoFromOffset(g) { const d = new Date(); d.setDate(d.getDate() + g); return toIso(d); }
+function giorniDa(iso) {
+  const p = iso.split('-').map(Number);
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((new Date(p[0], p[1]-1, p[2]) - t) / 86400000);
+}
+function fmtData(iso) { const p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtEuro(n) { n = Number(n) || 0; return '€ ' + (n % 1 ? n.toFixed(2) : String(n)).replace('.', ','); }
+const $ = id => document.getElementById(id);
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function wireModal(bd, cancelId) {
+  $(cancelId).addEventListener('click', () => bd.classList.remove('open'));
+  bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+}
+
+// stili degli stati (classe → colori)
+const STCLS = {
+  wait:'background:#EFE8D3; color:#6B5D3A;',
+  work:'background:#FBEBC0; color:#7A5A00;',
+  warn:'background:#F7DFC4; color:#8A4B0F;',
+  ok:'background:#E3F2DA; color:#2F6B18;',
+  done:'background:#E8E6E1; color:#5F5C55;',
+  bad:'background:#FBE3E0; color:#A33A2A;'
+};
+const DOTCLS = {wait:'#A39468', work:'#C99500', warn:'#8A4B0F', ok:'#2F6B18', done:'#8C8880', bad:'#A33A2A'};
+const pillStyle = {
+  'Scaduta': 'background:#FBE3E0; color:#A33A2A;',
+  'In scadenza': 'background:#F7DFC4; color:#8A4B0F;',
+  'OK': 'background:#E3F2DA; color:#2F6B18;',
+};
+
+// ============================================================
+// PROFILI — le quattro tipologie di officina (etichette, stati, interventi, postazioni)
+// ============================================================
+const PROFILO_BASE = {
+  dash:'Dashboard officina', ordPlur:'Ordini di lavoro', ordNav:'Ordini di lavoro', nuovo:'+ Nuovo ordine',
+  headOrd:['Mezzo · cliente','Intervento','Stato','Consegna · importo'],
+  agendaTit:'Arrivi e consegne di oggi', notaMezzo:null,
+  extraLabel:'Dettagli', extraPh:'', consLabel:'Consegna prevista'
+};
+const PROFILI = {
+  meccanica:{
+    nome:'Meccanica generica', ico:'🔧', desc:'Tagliandi, freni, diagnosi · ponti sollevatori', tag:'GESTIONE OFFICINA',
+    stati:[['Accettato','wait'],['In lavorazione','work'],['In attesa ricambi','warn'],['Pronto','ok'],['Consegnato','done']],
+    tiles:[['Ordini totali',null],['Accettati',['Accettato']],['In lavorazione',['In lavorazione','In attesa ricambi']],['Pronti',['Pronto']]],
+    interventi:['Tagliando completo','Cambio olio e filtri','Freni anteriori','Freni posteriori','Diagnosi elettronica','Distribuzione','Frizione','Ricarica climatizzatore','Ammortizzatori'],
+    extraLabel:'Note / ricambi', extraPh:'es. olio 5W30, 4 filtri',
+    post:'Ponte', postPl:'ponti', nPost:6,
+    richiamiTipi:['Tagliando','Revisione','Cinghia distribuzione','Controllo freni','Climatizzatore'],
+    cert:'Patentino F-gas'
+  },
+  gommista:{
+    nome:'Gommista', ico:'🛞', desc:'Cambio stagionale, equilibratura · gomme in deposito', tag:'GESTIONE GOMMISTA',
+    dash:'Dashboard gommista',
+    stati:[['In attesa','wait'],['In lavorazione','work'],['Pronto','ok'],['Consegnato','done']],
+    tiles:[['Ordini totali',null],['In attesa',['In attesa']],['In lavorazione',['In lavorazione']],['Pronti',['Pronto']]],
+    interventi:['Cambio gomme stagionale','Equilibratura','Convergenza','Riparazione foratura','Montaggio 4 pneumatici nuovi','Deposito stagionale'],
+    extraLabel:'Dettagli lavoro', extraPh:'es. 4 pneumatici 205/55 R16',
+    notaMezzo:{label:'Set gomme in deposito', ph:'es. Invernali 205/55 R16 · scaffale A3'},
+    post:'Baia', postPl:'baie', nPost:4,
+    richiamiTipi:['Cambio invernali','Cambio estive','Convergenza','Controllo pressioni','Revisione'],
+    cert:'Formazione sicurezza'
+  },
+  revisione:{
+    nome:'Centro revisione', ico:'✅', desc:'Appuntamenti a orario fisso · esito della revisione', tag:'CENTRO REVISIONI',
+    dash:'Dashboard revisioni', ordPlur:'Revisioni', ordNav:'Revisioni', nuovo:'+ Nuova revisione',
+    headOrd:['Mezzo · cliente','Tipo revisione','Esito','Slot · tariffa'],
+    agendaTit:'Appuntamenti di oggi',
+    stati:[['Prenotata','wait'],['In corso','work'],['Superata','ok'],['Da ripetere','warn'],['Respinta','bad']],
+    tiles:[['Revisioni oggi',null],['Prenotate',['Prenotata']],['In corso',['In corso']],['Esiti registrati',['Superata','Da ripetere','Respinta']]],
+    interventi:['Revisione periodica','Ripetizione revisione','Revisione + collaudo GPL','Revisione moto','Revisione veicolo commerciale'],
+    extraLabel:'Note esito', extraPh:'es. fari da regolare',
+    consLabel:'Slot orario',
+    post:'Linea', postPl:'linee', nPost:2,
+    richiamiTipi:['Revisione','Ripetizione revisione','Collaudo bombola GPL','Bollino blu','Tachigrafo'],
+    cert:'Abilitazione revisore'
+  },
+  carrozzeria:{
+    nome:'Carrozzeria', ico:'🎨', desc:'Pratiche sinistro, foto prima/dopo · tempi in giorni', tag:'GESTIONE CARROZZERIA',
+    dash:'Dashboard carrozzeria', ordPlur:'Pratiche di riparazione', ordNav:'Pratiche', nuovo:'+ Nuova pratica',
+    headOrd:['Mezzo · cliente','Lavorazione · sinistro','Stato','Consegna · importo'],
+    agendaTit:'Ingressi e consegne di oggi',
+    stati:[['Preventivo','wait'],['Attesa perizia','warn'],['In lavorazione','work'],['Verniciatura','work'],['Pronta','ok'],['Consegnata','done']],
+    tiles:[['Pratiche totali',null],['Preventivo e perizia',['Preventivo','Attesa perizia']],['In lavorazione',['In lavorazione','Verniciatura']],['Pronte',['Pronta']]],
+    interventi:['Paraurti anteriore','Paraurti posteriore','Portiera e verniciatura','Grandine · più elementi','Parabrezza','Raddrizzatura scocca','Ritocco graffi'],
+    extraLabel:'Sinistro · compagnia · foto', extraPh:'es. Sx 2026/0412 · Compagnia Esempio · 📷 6/0',
+    post:'Box', postPl:'box', nPost:5,
+    richiamiTipi:['Controllo post-riparazione','Scadenza preventivo','Fine garanzia lavori','Perizia assicurativa','Tagliando'],
+    cert:'Formazione sicurezza'
+  }
+};
+Object.keys(PROFILI).forEach(k => { PROFILI[k] = Object.assign({}, PROFILO_BASE, PROFILI[k]); });
+
+const TURNI = ['Mattina 07:30–12:30', 'Giornata 08:00–18:00', 'Pomeriggio 14:00–19:00', 'Riposo'];
+const ORE_MAX = 40; // ore settimanali contrattuali
+const inviati = {}; // promemoria già inviati (simulati)
+
+// ============================================================
+// DATI DEMO — tutti fittizi (nomi, targhe, importi e date sono inventati)
+// ============================================================
+const BASE_CLIENTI = [
+  ['Marco Rossi (esempio)',        '333 000 0101', 'ieri',             4],
+  ['Idraulica Bianchi (esempio)',  '02 0000 0102', 'oggi',             9],
+  ['Giulia Verdi (esempio)',       '333 000 0103', '3 settimane fa',   2],
+  ['Panificio Neri (esempio)',     '02 0000 0104', 'oggi',             7],
+  ['Luca Ferrari (esempio)',       '333 000 0105', '2 mesi fa',        3],
+  ['Studio Conti (esempio)',       '02 0000 0106', 'settimana scorsa', 5],
+];
+const BASE_MEZZI = [ // targa, modello, indice cliente
+  ['DEMO-01','Fiat Panda',0], ['DEMO-02','Fiat Doblò',1], ['DEMO-03','Volkswagen Golf',2], ['DEMO-04','Fiat Ducato',3],
+  ['DEMO-05','Toyota Yaris',4], ['DEMO-06','Peugeot 208',5], ['DEMO-07','Jeep Renegade',0], ['DEMO-08','Ford Fiesta',4],
+];
+// ordini: [n. mezzo, intervento, dettagli, stato, ora arrivo, consegna, importo]
+// richiami: [n. mezzo, tipo, giorni da oggi]
+// meccanici: [nome, n. turno, n. ordine (0 = nessuno), ore settimana, giorni alla scadenza abilitazione]
+const SEED = {
+  meccanica:{
+    ordini:[
+      [1,'Tagliando completo','Olio 5W30 · 4 filtri','In lavorazione','08:00','oggi 12:00',180],
+      [2,'Freni anteriori','Pastiglie e dischi in arrivo','In attesa ricambi','08:30','domani',240],
+      [3,'Diagnosi spia motore','Lettura centralina','Accettato','09:30','oggi 17:00',60],
+      [4,'Distribuzione','Kit + pompa acqua','In lavorazione','07:45','oggi 18:00',420],
+      [5,'Ricarica climatizzatore','Con sanificazione','Pronto','08:15','oggi 11:00',70],
+      [6,'Frizione','Kit e volano','In attesa ricambi','10:30','dopodomani',690],
+      [7,'Cambio olio e filtri','','Consegnato','07:30','oggi 09:00',95],
+    ],
+    richiami:[[3,'Revisione',-3],[6,'Tagliando',4],[1,'Revisione',9],[2,'Tagliando',21],[4,'Controllo freni',34],[5,'Climatizzatore',52],[8,'Revisione',118],[7,'Tagliando',150]],
+    mecc:[['Marco B.',0,1,34,25],['Luca T.',1,4,38,200],['Giovanni P.',0,2,31.5,520],['Andrea S.',3,0,0,18],['Davide R.',1,3,39,150]],
+    note:{}
+  },
+  gommista:{
+    ordini:[
+      [1,'Cambio gomme stagionale','Estive → invernali','In lavorazione','08:00','oggi 09:30',60],
+      [2,'Montaggio 4 pneumatici nuovi','4 × 195/65 R16 commerciali','In attesa','09:00','oggi 12:00',420],
+      [3,'Convergenza','Assetto dopo urto marciapiede','In lavorazione','08:30','oggi 11:00',65],
+      [4,'Riparazione foratura','Toppa interna','Pronto','07:45','oggi 08:30',25],
+      [5,'Cambio gomme stagionale','Estive → invernali','In attesa','10:30','oggi 12:00',60],
+      [6,'Equilibratura','4 ruote','Pronto','09:15','oggi 10:00',40],
+      [7,'Deposito stagionale','Ritiro set estivo','Consegnato','07:30','oggi 08:00',30],
+    ],
+    richiami:[[1,'Cambio invernali',-2],[3,'Cambio invernali',6],[5,'Cambio invernali',12],[2,'Controllo pressioni',20],[4,'Cambio invernali',28],[6,'Convergenza',45],[7,'Revisione',90],[8,'Cambio estive',160]],
+    mecc:[['Marco B.',0,1,36,25],['Luca T.',1,3,38,200],['Giovanni P.',0,2,31.5,520],['Andrea S.',3,0,0,18]],
+    note:{1:'Invernali 185/65 R15 · scaffale A3',3:'Estive 205/55 R16 · scaffale B1',5:'Invernali 195/55 R16 · scaffale A7',6:'Estive 205/45 R17 · scaffale C2',8:'Estive 195/65 R15 · scaffale B4'}
+  },
+  revisione:{
+    ordini:[
+      [1,'Revisione periodica','','Superata','08:00','slot 08:00–08:40',79.02],
+      [2,'Revisione veicolo commerciale','Fari da regolare','Da ripetere','08:45','slot 08:45–09:30',79.02],
+      [3,'Revisione periodica','Controllo emissioni in corso','In corso','09:30','slot 09:30–10:10',79.02],
+      [4,'Revisione veicolo commerciale','Pneumatici sotto limite','Respinta','10:15','slot 10:15–11:00',79.02],
+      [5,'Revisione + collaudo GPL','Bombola in scadenza','Prenotata','11:00','slot 11:00–12:00',110],
+      [6,'Revisione periodica','','Prenotata','14:30','slot 14:30–15:10',79.02],
+      [7,'Ripetizione revisione','Prima prova 12 gg fa','Prenotata','15:15','slot 15:15–15:45',45],
+    ],
+    richiami:[[8,'Revisione',-3],[4,'Ripetizione revisione',3],[5,'Collaudo bombola GPL',6],[6,'Revisione',12],[1,'Bollino blu',20],[7,'Revisione',27],[2,'Revisione',60],[3,'Revisione',400]],
+    mecc:[['Marco B.',1,3,38,25],['Luca T.',1,1,40,200],['Giovanni P.',0,0,24,520],['Andrea S.',2,6,30,18]],
+    note:{}
+  },
+  carrozzeria:{
+    ordini:[
+      [1,'Paraurti anteriore','Sx 2026/0412 · Compagnia Esempio · 📷 6/4','In lavorazione','08:00','tra 2 gg',780],
+      [2,'Portiera e verniciatura','Sx 2026/0388 · Compagnia Esempio · 📷 5/0','Verniciatura','07:45','domani',950],
+      [3,'Grandine · più elementi','Perizia fissata giovedì · 📷 24/0','Attesa perizia','09:00','tra 9 gg',3200],
+      [4,'Parabrezza','Cristallo · franchigia 0 · 📷 2/2','Pronta','08:30','oggi 17:00',420],
+      [5,'Ritocco graffi','Preventivo inviato · 📷 3/0','Preventivo','10:00','da definire',260],
+      [6,'Raddrizzatura scocca','Sx 2026/0401 · Compagnia Esempio · 📷 12/3','In lavorazione','08:00','tra 6 gg',2150],
+      [7,'Paraurti posteriore','Sx 2026/0350 · Compagnia Esempio · 📷 4/6','Consegnata','07:30','ieri',540],
+    ],
+    richiami:[[7,'Controllo post-riparazione',-2],[5,'Scadenza preventivo',3],[3,'Perizia assicurativa',5],[4,'Fine garanzia lavori',18],[1,'Controllo post-riparazione',30],[2,'Tagliando',52],[6,'Perizia assicurativa',75],[8,'Fine garanzia lavori',200]],
+    mecc:[['Marco B.',1,1,39,25],['Luca T.',1,6,40,200],['Giovanni P.',0,2,33,520],['Andrea S.',3,0,0,18],['Davide R.',1,4,38,150]],
+    note:{}
+  }
+};
+
+let TIPO = 'meccanica', P = PROFILI.meccanica;
+let clienti = [], mezzi = [], ordini = [], richiami = [], meccanici = [];
+let activeFilter = 0;   // 0 = tutti, 1..3 = filtro del riquadro
+let curPanel = 'dashboard';
+let panels = {};
+
+function buildData(k) {
+  const S = SEED[k];
+  clienti = BASE_CLIENTI.map((c, i) => ({id:'c' + (i+1), nome:c[0], tel:c[1], ultimo:c[2], n:c[3]}));
+  mezzi = BASE_MEZZI.map((m, i) => ({id:'m' + (i+1), targa:m[0], modello:m[1], cid:'c' + (m[2]+1), nota:S.note[i+1] || ''}));
+  ordini = S.ordini.map((o, i) => ({id:'o' + (i+1), mid:'m' + o[0], intervento:o[1], extra:o[2], stato:o[3], ora:o[4], cons:o[5], importo:o[6]}));
+  richiami = S.richiami.map((r, i) => ({id:'s' + (i+1), mid:'m' + r[0], tipo:r[1], scad:isoFromOffset(r[2])}));
+  meccanici = S.mecc.map((a, i) => ({id:'a' + (i+1), nome:a[0], turno:TURNI[a[1]], oid: a[2] ? 'o' + a[2] : '', ore:a[3], cert:isoFromOffset(a[4])}));
+}
+const st = o => P.stati.find(s => s[0] === o.stato) || P.stati[0];
+const pillOrd = o => '<span class="pill" style="' + STCLS[st(o)[1]] + '">' + esc(o.stato) + '</span>';
+const mz = id => mezzi.find(m => m.id === id) || {id:'', targa:'—', modello:'', cid:'', nota:''};
+const cl = id => clienti.find(c => c.id === id) || {id:'', nome:'—', tel:'—'};
+const attivo = o => st(o)[1] !== 'done';
+
+// ============================================================
+// RENDER
+// ============================================================
+const VUOTO = t => '<div style="padding:18px; color:var(--mut); font-size:13px;">' + t + '</div>';
+function passaFiltro(o, idx) { return !idx || P.tiles[idx][1].indexOf(o.stato) >= 0; }
+function renderOrdini(id, idx) {
+  const rows = ordini.filter(o => passaFiltro(o, idx));
+  $(id).innerHTML = rows.map(o => {
+    const m = mz(o.mid), c = cl(m.cid);
+    return `
+    <div class="row clickable" data-id="${o.id}">
+      <div><span style="font-family:'IBM Plex Mono',monospace;">${esc(m.targa)}</span><div style="font-size:11px; color:var(--mut);">${esc(m.modello)} · ${esc(c.nome)}</div></div>
+      <div>${esc(o.intervento)}${o.extra ? '<div style="font-size:11px; color:var(--mut);">' + esc(o.extra) + '</div>' : ''}</div>
+      <div>${pillOrd(o)}</div>
+      <div>${esc(o.cons || '—')}<div style="font-size:11px; color:var(--mut);">${fmtEuro(o.importo)}</div></div>
+    </div>`;
+  }).join('') || VUOTO('Nessun elemento per questo filtro.');
+}
+function renderAgenda(id) {
+  const rows = ordini.filter(o => o.ora && o.ora !== '—').sort((a, b) => a.ora < b.ora ? -1 : a.ora > b.ora ? 1 : 0);
+  $(id).innerHTML = rows.map(o => {
+    const m = mz(o.mid), c = cl(m.cid), k = st(o)[1];
+    const col = (k === 'warn' || k === 'bad') ? '#E2B078' : 'var(--strong)';
+    return `
+    <div style="display:flex; gap:10px;">
+      <div style="width:3px; background:${col}; border-radius:2px;"></div>
+      <div>
+        <div style="font-size:13px; font-weight:600;">${esc(o.ora)} — ${esc(c.nome)}</div>
+        <div style="font-size:11.5px; color:var(--mut);">${esc(m.targa)} · ${esc(m.modello)} · ${esc(o.intervento)}</div>
+      </div>
+    </div>`;
+  }).join('') || VUOTO('Nessun appuntamento.');
+}
+function statoScadenza(giorni) {
+  if (giorni < 0) return 'Scaduta';
+  if (giorni <= 30) return 'In scadenza';
+  return 'OK';
+}
+function renderScadenze() {
+  const rows = richiami.slice().sort((a, b) => a.scad < b.scad ? -1 : a.scad > b.scad ? 1 : 0);
+  $('scadenzeTable').innerHTML = rows.map(s => {
+    const m = mz(s.mid), c = cl(m.cid);
+    const g = giorniDa(s.scad), stt = statoScadenza(g);
+    const testo = stt === 'Scaduta' ? 'Scaduto da ' + Math.abs(g) + ' gg' : (stt === 'In scadenza' ? (g === 0 ? 'Scade oggi' : 'Tra ' + g + ' gg') : 'OK');
+    return `
+    <div class="row clickable" data-id="${s.id}">
+      <div><span style="font-family:'IBM Plex Mono',monospace;">${esc(m.targa)}</span><div style="font-size:11px; color:var(--mut);">${esc(m.modello)} · ${esc(c.nome)}</div></div>
+      <div>${esc(s.tipo)}</div>
+      <div style="font-family:'IBM Plex Mono',monospace;">${fmtData(s.scad)}</div>
+      <div><span class="pill" style="${pillStyle[stt]}">${testo}</span></div>
+    </div>`;
+  }).join('') || VUOTO('Nessun richiamo. Aggiungine uno con "+ Nuovo richiamo".');
+}
+function statoDoc(a) {
+  const g = giorniDa(a.cert), stt = statoScadenza(g);
+  const testo = stt === 'Scaduta' ? P.cert + ' scaduta da ' + Math.abs(g) + ' gg' : (stt === 'In scadenza' ? P.cert + ' tra ' + g + ' gg' : P.cert + ' OK');
+  return {st:stt, testo};
+}
+function renderMeccanici() {
+  $('autistiTable').innerHTML = meccanici.map(a => {
+    const o = ordini.find(x => x.id === a.oid);
+    const m = o ? mz(o.mid) : null;
+    const pct = Math.min(100, a.ore / ORE_MAX * 100);
+    const col = a.ore > 38 ? '#A33A2A' : (a.ore > 34 ? '#8A4B0F' : '#2F6B18');
+    const d = statoDoc(a);
+    return `
+    <div class="row clickable" data-id="${a.id}">
+      <div style="font-weight:600;">${esc(a.nome)}</div>
+      <div>${esc(a.turno)}<div style="font-size:11px; color:var(--mut);">${o ? esc(m.targa) + ' · ' + esc(o.intervento) : 'Nessun ordine assegnato'}</div></div>
+      <div><div style="font-family:'IBM Plex Mono',monospace; font-size:12px;">${a.ore} / ${ORE_MAX} h</div><div style="height:6px; background:var(--line); border-radius:3px; margin-top:5px; overflow:hidden;"><div style="height:100%; width:${pct}%; background:${col};"></div></div></div>
+      <div><span class="pill" style="${pillStyle[d.st]}">${esc(d.testo)}</span></div>
+    </div>`;
+  }).join('') || VUOTO('Nessun meccanico. Aggiungine uno con "+ Nuovo meccanico".');
+}
+function renderClienti() {
+  $('clientiTable').innerHTML = clienti.map(c => {
+    const ms = mezzi.filter(m => m.cid === c.id);
+    return `
+    <div class="row">
+      <div style="font-weight:600;">${esc(c.nome)}<div style="font-size:11px; color:var(--mut); font-weight:400;">${esc(c.tel)}</div></div>
+      <div>${ms.map(m => '<div>' + esc(m.targa) + ' · ' + esc(m.modello) + (m.nota ? '<div style="font-size:11px; color:var(--mut);">' + esc(m.nota) + '</div>' : '') + '</div>').join('') || '—'}</div>
+      <div style="color:var(--mut);">${esc(c.ultimo)}</div>
+      <div style="font-family:'IBM Plex Mono',monospace;">${c.n}</div>
+    </div>`;
+  }).join('') || VUOTO('Nessun cliente.');
+}
+
+function tutteScadenze() {
+  const out = [];
+  richiami.forEach(x => {
+    const m = mz(x.mid), c = cl(m.cid);
+    out.push({key:'m' + x.id, tipo:x.tipo, soggetto:c.nome + ' · ' + m.targa, mezzo:m.targa + ' · ' + m.modello, cliente:c.nome, scad:x.scad, int:false});
+  });
+  meccanici.forEach(a => out.push({key:'c' + a.id, tipo:P.cert, soggetto:a.nome + ' (interno)', mezzo:'', cliente:a.nome, scad:a.cert, int:true}));
+  return out;
+}
+function urgenti() {
+  return tutteScadenze().map(x => Object.assign({g: giorniDa(x.scad)}, x)).filter(x => x.g <= 30).sort((a, b) => a.g - b.g);
+}
+function testoGiorni(g) { return g < 0 ? 'scaduta da ' + Math.abs(g) + ' gg' : (g === 0 ? 'scade oggi' : 'scade tra ' + g + ' gg'); }
+function updateNotifBadge() { $('notifN').textContent = urgenti().filter(x => !inviati[x.key]).length; }
+
+function updateTiles() {
+  $('tiles').innerHTML = P.tiles.map((t, i) => {
+    const n = ordini.filter(o => passaFiltro(o, i)).length;
+    return `<div class="tile${activeFilter === i && i > 0 ? ' filtering' : ''}" data-filter="${i}">
+      <div style="font: 500 10px 'IBM Plex Mono', monospace; letter-spacing:.06em; color:var(--mut); text-transform:uppercase;">${esc(t[0])}</div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:32px; margin-top:4px;${i === 3 ? ' color:#2F6B18;' : ''}">${n}</div>
+    </div>`;
+  }).join('');
+  $('filterLabel').textContent = activeFilter ? '· filtro: ' + P.tiles[activeFilter][0] : '';
+  const nUrg = urgenti().length;
+  updateNotifBadge();
+  const bar = $('alertBar');
+  if (nUrg > 0) {
+    bar.style.display = 'block';
+    bar.innerHTML = '<strong>' + nUrg + ' richiami e scadenze</strong> (clienti e personale) richiedono attenzione nei prossimi 30 giorni — tocca 🔔 per inviare i promemoria.';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+function renderAll() {
+  renderOrdini('fleetTable', activeFilter);
+  renderOrdini('fleetTableFull', 0);
+  renderAgenda('bookingsList');
+  renderAgenda('bookingsListFull');
+  renderScadenze();
+  renderMeccanici();
+  renderClienti();
+  updateTiles();
+  if ($('panel-piazzale').classList.contains('active')) renderYard();
+}
+function afterChange() { renderAll(); }
+
+$('tiles').addEventListener('click', (e) => {
+  const t = e.target.closest('.tile[data-filter]');
+  if (!t) return;
+  activeFilter = parseInt(t.dataset.filter, 10) || 0;
+  updateTiles();
+  renderOrdini('fleetTable', activeFilter);
+});
+
+// ============================================================
+// APPLICA PROFILO (etichette, moduli e liste secondo la tipologia)
+// ============================================================
+function showHeader() {
+  const p = panels[curPanel] || panels.dashboard;
+  $('pageTitle').textContent = p.title;
+  $('pageSub').textContent = p.sub;
+}
+function applyProfilo() {
+  $('brandTag').textContent = P.tag;
+  panels = {
+    dashboard:{title:P.dash, sub:(CONFIG.citta ? CONFIG.citta + ' · ' : '') + 'dati fittizi a scopo dimostrativo'},
+    veicoli:{title:P.ordPlur, sub:'Elenco completo · tocca una riga per modificarla'},
+    piazzale:{title:'Piazzale e postazioni', sub:'Trascina i mezzi, oppure tocca un mezzo e poi la postazione'},
+    prenotazioni:{title:'Agenda', sub:P.agendaTit},
+    manutenzioni:{title:'Richiami e scadenze', sub:'Clienti da avvisare e scadenze del personale sotto controllo'},
+    autisti:{title:'Meccanici e turni', sub:'Turni, ore settimanali e scadenze delle abilitazioni'},
+    clienti:{title:'Clienti e mezzi', sub:'Anagrafica clienti con i loro mezzi'}
+  };
+  const nav = {dashboard:'Dashboard', veicoli:P.ordNav, piazzale:'Piazzale', prenotazioni:'Agenda', manutenzioni:'Richiami e scadenze', autisti:'Meccanici e turni', clienti:'Clienti e mezzi'};
+  document.querySelectorAll('[data-nv]').forEach(e => { e.textContent = nav[e.dataset.nv]; });
+  $('btnNuova').textContent = P.nuovo;
+  $('btnNuovoVeicolo').textContent = P.nuovo;
+  $('ordTitolo').textContent = P.ordPlur;
+  $('ordPanTit').textContent = 'Tutti · ' + P.ordPlur.toLowerCase();
+  document.querySelectorAll('[data-th="ord"]').forEach(e => { e.innerHTML = P.headOrd.map(h => '<div>' + esc(h) + '</div>').join(''); });
+  document.querySelectorAll('.agendaTit').forEach(e => { e.textContent = P.agendaTit; });
+  $('legendItems').innerHTML = P.stati.map(s => '<span><span class="dot" style="background:' + DOTCLS[s[1]] + ';"></span> ' + esc(s[0]) + '</span>').join('');
+  $('yardTit').textContent = 'Piazzale e ' + P.postPl + ' — vista dall\'alto';
+  $('aCertLbl').textContent = 'Scadenza ' + P.cert.toLowerCase();
+  // moduli
+  $('oIntLbl').textContent = P.ordPlur === 'Revisioni' ? 'Tipo di revisione' : (P.ordPlur === 'Pratiche di riparazione' ? 'Lavorazione' : 'Intervento');
+  $('oExtraLbl').textContent = P.extraLabel;
+  $('oExtra').placeholder = P.extraPh;
+  $('oConsLbl').textContent = P.consLabel;
+  $('oStatoLbl').textContent = P.ordPlur === 'Revisioni' ? 'Esito' : 'Stato';
+  $('oNotaWrap').style.display = P.notaMezzo ? '' : 'none';
+  if (P.notaMezzo) { $('oNotaLbl').textContent = P.notaMezzo.label; $('oNota').placeholder = P.notaMezzo.ph; }
+  $('oStato').innerHTML = P.stati.map(s => '<option>' + esc(s[0]) + '</option>').join('');
+  $('dlInterv').innerHTML = P.interventi.map(x => '<option value="' + esc(x) + '">').join('');
+  $('msTipi').innerHTML = P.richiamiTipi.map(x => '<option value="' + esc(x) + '">').join('');
+  showHeader();
+}
+
+// ============================================================
+// PIAZZALE E POSTAZIONI — drag & drop (riusa l'array "ordini")
+// ============================================================
+const ROWS = 3, COLS = 6;
+const slotCount = ROWS * COLS;
+let placement = {};
+let selectedId = null; // per il tocco su iPhone: tocca un mezzo, poi lo stallo
+const yardOrd = () => ordini.filter(attivo);
+function slotName(i) { return i < P.nPost ? P.post + ' ' + (i + 1) : 'P' + (i - P.nPost + 1); }
+function defaultPlacement() {
+  placement = {};
+  let a = 0, b = P.nPost;
+  yardOrd().forEach(o => {
+    const c = st(o)[1];
+    if (c === 'work' && a < P.nPost) placement[o.id] = a++;
+    else if ((c === 'ok' || c === 'warn' || c === 'bad') && b < slotCount) placement[o.id] = b++;
+    else placement[o.id] = null;
+  });
+}
+
+function yardCard(o) {
+  const m = mz(o.mid);
+  const el = document.createElement('div');
+  el.className = 'vcard stato-' + st(o)[1];
+  el.draggable = true;
+  el.dataset.id = o.id;
+  el.innerHTML = `
+    <div class="targa">${esc(m.targa)}</div>
+    <div class="modello">${esc(m.modello)}</div>
+    <div class="pillmini">${esc(o.stato)}</div>
+  `;
+  el.addEventListener('dragstart', (e) => {
+    e.dataTransfer.setData('text/plain', o.id);
+    setTimeout(() => el.classList.add('dragging'), 0);
+  });
+  el.addEventListener('dragend', () => el.classList.remove('dragging'));
+  // tocco / click: seleziona il mezzo, oppure (se ce n'è uno già selezionato) lo sposta qui
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (selectedId && selectedId !== o.id) {
+      const idx = placement[o.id];
+      const dest = (idx === undefined) ? null : idx;
+      const moving = selectedId;
+      selectedId = null;
+      moveVehicle(moving, dest);
+      return;
+    }
+    selectedId = (selectedId === o.id) ? null : o.id;
+    renderYard();
+    if (selectedId) showToast(m.targa + ' selezionato: tocca una postazione');
+  });
+  return el;
+}
+function moveVehicle(id, slotIdx) {
+  if (slotIdx !== null) {
+    const occupantId = Object.keys(placement).find(k => placement[k] === slotIdx && k !== id);
+    if (occupantId) placement[occupantId] = null;
+  }
+  placement[id] = slotIdx;
+  renderYard();
+  const o = ordini.find(x => x.id === id);
+  if (o) showToast(mz(o.mid).targa + ' spostato in ' + (slotIdx === null ? 'area da assegnare' : slotName(slotIdx)));
+}
+function attachDropZone(el, slotIdx) {
+  el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
+  el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+  el.addEventListener('drop', (e) => {
+    e.preventDefault();
+    el.classList.remove('dragover');
+    const id = e.dataTransfer.getData('text/plain');
+    if (!id) return;
+    moveVehicle(id, slotIdx);
+  });
+  el.addEventListener('click', () => {
+    if (!selectedId) return;
+    const id = selectedId;
+    selectedId = null;
+    moveVehicle(id, slotIdx);
+  });
+}
+function renderYard() {
+  const pool = $('pool'), grid = $('grid');
+  pool.innerHTML = '';
+  grid.innerHTML = '';
+  for (let i = 0; i < slotCount; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (i < P.nPost ? ' post' : '');
+    slot.dataset.slot = i;
+    const label = document.createElement('div');
+    label.className = 'slot-label';
+    label.textContent = slotName(i);
+    slot.appendChild(label);
+    attachDropZone(slot, i);
+    grid.appendChild(slot);
+  }
+  attachDropZone(pool, null);
+  yardOrd().forEach(o => {
+    const card = yardCard(o);
+    if (o.id === selectedId) card.classList.add('selected');
+    const slotIdx = placement[o.id];
+    if (slotIdx === null || slotIdx === undefined) {
+      pool.appendChild(card);
+    } else {
+      const target = grid.querySelector(`[data-slot="${slotIdx}"]`);
+      if (target) target.appendChild(card); else pool.appendChild(card);
+    }
+  });
+}
+$('btnResetYard').addEventListener('click', () => {
+  selectedId = null;
+  defaultPlacement();
+  renderYard();
+  showToast('Layout piazzale ripristinato');
+});
+
+// ---------- Navigazione sidebar ----------
+document.querySelectorAll('.navitem').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.navitem').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    curPanel = item.dataset.panel;
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    $('panel-' + curPanel).classList.add('active');
+    showHeader();
+    if (curPanel === 'piazzale') renderYard();
+  });
+});
+
+// ============================================================
+// ORDINI DI LAVORO / REVISIONI / PRATICHE — modulo
+// ============================================================
+const mvBd = $('modalVeicolo');
+let editOid = null;
+function fillListe() {
+  $('dlTarghe').innerHTML = mezzi.map(m => '<option value="' + esc(m.targa) + '">').join('');
+  $('dlClienti').innerHTML = clienti.map(c => '<option value="' + esc(c.nome) + '">').join('');
+}
+function openOrdine(id) {
+  editOid = id;
+  fillListe();
+  const o = id ? ordini.find(x => x.id === id) : {mid:'', intervento:'', extra:'', stato:P.stati[0][0], ora:'', cons:'', importo:''};
+  const m = id ? mz(o.mid) : {targa:'', modello:'', cid:'', nota:''};
+  const c = id ? cl(m.cid) : {nome:''};
+  $('mvTitolo').textContent = (id ? 'Modifica ' : 'Nuova ') + (P.ordPlur === 'Revisioni' ? 'revisione' : (P.ordPlur === 'Pratiche di riparazione' ? 'pratica' : 'ordine di lavoro'));
+  $('oTarga').value = m.targa;
+  $('oModello').value = m.modello;
+  $('oCliente').value = c.nome;
+  $('oNota').value = m.nota || '';
+  $('oInterv').value = o.intervento;
+  $('oExtra').value = o.extra;
+  $('oStato').value = o.stato;
+  $('oOra').value = o.ora === '—' ? '' : o.ora;
+  $('oCons').value = o.cons;
+  $('oImp').value = o.importo === '' ? '' : o.importo;
+  $('mvElimina').style.display = id ? '' : 'none';
+  mvBd.classList.add('open');
+}
+wireModal(mvBd, 'mvAnnulla');
+$('oTarga').addEventListener('change', () => {
+  const t = $('oTarga').value.trim().toUpperCase();
+  const m = mezzi.find(x => x.targa === t);
+  if (m) { $('oModello').value = m.modello; $('oCliente').value = cl(m.cid).nome; $('oNota').value = m.nota || ''; }
+});
+$('mvSalva').addEventListener('click', () => {
+  const targa = $('oTarga').value.trim().toUpperCase();
+  const modello = $('oModello').value.trim();
+  if (!targa || !modello) { showToast('Inserisci targa e modello'); return; }
+  const cnome = $('oCliente').value.trim() || 'Cliente senza nome';
+  let c = clienti.find(x => x.nome.toLowerCase() === cnome.toLowerCase());
+  if (!c) { c = {id:'c' + Date.now(), nome:cnome, tel:'—', ultimo:'oggi', n:1}; clienti.push(c); }
+  let m = mezzi.find(x => x.targa === targa);
+  if (!m) { m = {id:'m' + Date.now(), targa, modello, cid:c.id, nota:''}; mezzi.push(m); }
+  m.modello = modello; m.cid = c.id;
+  if (P.notaMezzo) m.nota = $('oNota').value.trim();
+  const dati = {
+    mid:m.id,
+    intervento: $('oInterv').value.trim() || 'Da definire',
+    extra: $('oExtra').value.trim(),
+    stato: $('oStato').value,
+    ora: $('oOra').value.trim() || '—',
+    cons: $('oCons').value.trim() || 'da definire',
+    importo: parseFloat($('oImp').value) || 0
+  };
+  if (editOid) Object.assign(ordini.find(x => x.id === editOid), dati);
+  else { const id = 'o' + Date.now(); ordini.unshift(Object.assign({id}, dati)); placement[id] = null; }
+  mvBd.classList.remove('open');
+  afterChange();
+  showToast('Salvato: ' + targa + ' · ' + dati.intervento);
+});
+$('mvElimina').addEventListener('click', () => {
+  const o = ordini.find(x => x.id === editOid);
+  if (!o || !confirm('Eliminare questo elemento (' + mz(o.mid).targa + ')?')) return;
+  ordini = ordini.filter(x => x.id !== editOid);
+  meccanici.forEach(a => { if (a.oid === editOid) a.oid = ''; });
+  delete placement[editOid];
+  if (selectedId === editOid) selectedId = null;
+  mvBd.classList.remove('open');
+  afterChange();
+  showToast('Eliminato');
+});
+$('btnNuovoVeicolo').addEventListener('click', () => openOrdine(null));
+$('btnNuova').addEventListener('click', () => openOrdine(null));
+['fleetTable', 'fleetTableFull'].forEach(id => {
+  $(id).addEventListener('click', (e) => {
+    const row = e.target.closest('.row[data-id]');
+    if (row) openOrdine(row.dataset.id);
+  });
+});
+
+// ============================================================
+// RICHIAMI E SCADENZE — modulo
+// ============================================================
+const msBd = $('modalScadenza');
+let editSid = null;
+function openScad(id) {
+  editSid = id;
+  const s = id ? richiami.find(x => x.id === id) : {mid: mezzi.length ? mezzi[0].id : '', tipo:'', scad: isoFromOffset(30)};
+  $('msVeicolo').innerHTML = mezzi.map(m => `<option value="${m.id}">${esc(m.targa)} · ${esc(m.modello)} · ${esc(cl(m.cid).nome)}</option>`).join('');
+  $('msVeicolo').value = s.mid;
+  $('msTipo').value = s.tipo;
+  $('msData').value = s.scad;
+  $('msTitolo').textContent = id ? 'Modifica richiamo' : 'Nuovo richiamo';
+  $('msElimina').style.display = id ? '' : 'none';
+  msBd.classList.add('open');
+}
+wireModal(msBd, 'msAnnulla');
+$('msSalva').addEventListener('click', () => {
+  const mid = $('msVeicolo').value;
+  const tipo = $('msTipo').value.trim();
+  const scad = $('msData').value;
+  if (!mid) { showToast('Aggiungi prima un mezzo (da un ordine)'); return; }
+  if (!tipo || !scad) { showToast('Inserisci tipo e data'); return; }
+  if (editSid) Object.assign(richiami.find(x => x.id === editSid), {mid, tipo, scad});
+  else richiami.push({id:'s' + Date.now(), mid, tipo, scad});
+  msBd.classList.remove('open');
+  afterChange();
+  showToast('Richiamo salvato: ' + tipo);
+});
+$('msElimina').addEventListener('click', () => {
+  if (!editSid || !confirm('Eliminare questo richiamo?')) return;
+  richiami = richiami.filter(x => x.id !== editSid);
+  msBd.classList.remove('open');
+  afterChange();
+  showToast('Richiamo eliminato');
+});
+$('btnNuovaScad').addEventListener('click', () => openScad(null));
+$('scadenzeTable').addEventListener('click', (e) => {
+  const row = e.target.closest('.row[data-id]');
+  if (row) openScad(row.dataset.id);
+});
+
+// ============================================================
+// MECCANICI E TURNI — modulo
+// ============================================================
+const aBd = $('modalAutista');
+let editAid = null;
+function openMeccanico(id) {
+  editAid = id;
+  const a = id ? meccanici.find(x => x.id === id) : {nome:'', turno:TURNI[0], oid:'', ore:0, cert:isoFromOffset(365)};
+  $('aTitolo').textContent = id ? 'Modifica meccanico' : 'Nuovo meccanico';
+  $('aTurno').innerHTML = TURNI.map(t => `<option>${t}</option>`).join('');
+  $('aMezzo').innerHTML = '<option value="">Nessun ordine</option>' + ordini.filter(attivo).map(o => `<option value="${o.id}">${esc(mz(o.mid).targa)} · ${esc(o.intervento)}</option>`).join('');
+  $('aNome').value = a.nome;
+  $('aTurno').value = a.turno;
+  $('aMezzo').value = a.oid;
+  $('aOre').value = a.ore;
+  $('aPatente').value = a.cert;
+  $('aElimina').style.display = id ? '' : 'none';
+  aBd.classList.add('open');
+}
+wireModal(aBd, 'aAnnulla');
+$('aSalva').addEventListener('click', () => {
+  const nome = $('aNome').value.trim();
+  const cert = $('aPatente').value;
+  if (!nome) { showToast('Inserisci il nome'); return; }
+  if (!cert) { showToast('Inserisci la data di scadenza'); return; }
+  const dati = {nome, cert, turno:$('aTurno').value, oid:$('aMezzo').value, ore: Math.max(0, parseFloat($('aOre').value) || 0)};
+  if (editAid) Object.assign(meccanici.find(x => x.id === editAid), dati);
+  else meccanici.push(Object.assign({id:'a' + Date.now()}, dati));
+  aBd.classList.remove('open');
+  afterChange();
+  showToast('Meccanico salvato: ' + nome);
+});
+$('aElimina').addEventListener('click', () => {
+  const a = meccanici.find(x => x.id === editAid);
+  if (!a || !confirm('Eliminare ' + a.nome + '?')) return;
+  meccanici = meccanici.filter(x => x.id !== editAid);
+  aBd.classList.remove('open');
+  afterChange();
+  showToast('Meccanico eliminato: ' + a.nome);
+});
+$('btnNuovoAutista').addEventListener('click', () => openMeccanico(null));
+$('autistiTable').addEventListener('click', (e) => {
+  const row = e.target.closest('.row[data-id]');
+  if (row) openMeccanico(row.dataset.id);
+});
+
+// ============================================================
+// CAMBIO TIPOLOGIA (ricarica i dati di esempio del profilo scelto)
+// ============================================================
+function setTipo(k, silent) {
+  if (!PROFILI[k]) k = 'meccanica';
+  TIPO = k; P = PROFILI[k];
+  try { localStorage.setItem('depotrack-tipo-' + CONFIG.id, k); } catch (e) {}
+  buildData(k);
+  Object.keys(inviati).forEach(x => delete inviati[x]);   // le chiavi dei promemoria si ripetono tra i profili: azzera
+  defaultPlacement();
+  selectedId = null;
+  activeFilter = 0;
+  applyProfilo();
+  renderAll();
+  renderTipoList();
+  if (!silent) showToast('Tipo attività: ' + P.nome + ' (dati di esempio ricaricati)');
+}
+function renderTipoList() {
+  const el = document.getElementById('tipoList');
+  if (!el) return;
+  el.innerHTML = Object.keys(PROFILI).map(k => `
+    <button class="pal-opt${k === TIPO ? ' active' : ''}" data-tipo="${k}" role="menuitem">
+      <span style="font-size:24px; width:34px; text-align:center; flex:none;">${PROFILI[k].ico}</span>
+      <span>${esc(PROFILI[k].nome)}<small style="word-break:break-word;">${esc(PROFILI[k].desc)}</small></span>
+    </button>`).join('');
+}
+let TIPO_INIT = CONFIG.tipo;
+try { const t = localStorage.getItem('depotrack-tipo-' + CONFIG.id); if (t && PROFILI[t]) TIPO_INIT = t; } catch (e) {}
+setTipo(TIPO_INIT, true);
+
+// ============================================================
+// PALETTE — cambio colori al volo (per mostrare varianti al cliente)
+// ============================================================
+const PAL = {
+  turmeric:{nome:'Turmeric + Malt', sw:['#FFBE0B','#2A2312'], v:{acc:'#FFBE0B',hov:'#E6AB00',tint:'#FFF3CC',sub:'#5C4300',strong:'#FFBE0B',alt:'#FFBE0B',glow:'rgba(255,190,11,.35)',dark:'#2A2312',dl:'#43391F',dh:'#382E19',nav:'#CDBF9B',navh:'#F3E7C4',navdim:'#A8986F',bg:'#F7F1E1',card:'#FFFBF0',bor:'#E6DBBE',line:'#F0E8D2',rh:'#FBF3DC',hint:'#FFF8E1',mut:'#7A6B4A',btn:'#FFBE0B',btntx:'#2A2312'}},
+  burgundy:{nome:'Deep Burgundy + Golden Sand', sw:['#F1E194','#5B0E14'], v:{acc:'#F1E194',hov:'#E0CE6F',tint:'#FAF3D0',sub:'#5B0E14',strong:'#C9A227',alt:'#C9A227',glow:'rgba(201,162,39,.35)',dark:'#5B0E14',dl:'#7A2A31',dh:'#6E1B22',nav:'#E8CFC0',navh:'#F1E194',navdim:'#C9A69C',bg:'#F5EEE0',card:'#FFFBF2',bor:'#E5D6C4',line:'#EFE4D6',rh:'#FAF0DC',hint:'#FBF3D9',mut:'#6F5450',btn:'#F1E194',btntx:'#5B0E14'}},
+  pumpkin:{nome:'Pumpkin + Charcoal', sw:['#FD802E','#233D4C'], v:{acc:'#FD802E',hov:'#E96F1F',tint:'#FFE6D2',sub:'#233D4C',strong:'#FD802E',alt:'#FD802E',glow:'rgba(253,128,46,.35)',dark:'#233D4C',dl:'#34505F',dh:'#2D4858',nav:'#B7C7D1',navh:'#FFE0CC',navdim:'#93A8B5',bg:'#F2EFEB',card:'#FFFCF9',bor:'#E2DAD2',line:'#EDE7E0',rh:'#FDF1E6',hint:'#FFF2E6',mut:'#5A666E',btn:'#FD802E',btntx:'#233D4C'}},
+  banana:{nome:'Banana + Halite', sw:['#FFFA08','#09314A'], v:{acc:'#FFFA08',hov:'#E8E000',tint:'#FFFDC2',sub:'#09314A',strong:'#C8BD00',alt:'#C8BD00',glow:'rgba(200,189,0,.35)',dark:'#09314A',dl:'#1D4A66',dh:'#143E59',nav:'#B4CBDA',navh:'#FFFA08',navdim:'#8FAABD',bg:'#EEF2F5',card:'#FAFCFD',bor:'#D5DEE5',line:'#E4EAEF',rh:'#FFFDD9',hint:'#FFFEE6',mut:'#4D6377',btn:'#FFFA08',btntx:'#09314A'}},
+  moss:{nome:'Silver + Luminous Moss', sw:['#2BEE34','#141414'], v:{acc:'#2BEE34',hov:'#1FD528',tint:'#DDF9DF',sub:'#0B3D0F',strong:'#1FA82A',alt:'#1FA82A',glow:'rgba(31,168,42,.35)',dark:'#141414',dl:'#2E2E2E',dh:'#222222',nav:'#B5B5B5',navh:'#F2F2F2',navdim:'#8A8A8A',bg:'#F1F3F0',card:'#FBFCFA',bor:'#DDE2DB',line:'#E9EDE7',rh:'#EEF7ED',hint:'#F0F8EE',mut:'#5A6358',btn:'#2BEE34',btntx:'#141414'}},
+  navy:{nome:'Blu Navy + Bianco', sw:['#FFFFFF','#0B2545'], v:{acc:'#FFFFFF',hov:'#1E3A63',tint:'#E6EEFB',sub:'#2B4468',strong:'#2F6FDE',alt:'#2F6FDE',glow:'rgba(47,111,222,.35)',dark:'#0B2545',dl:'#1E3A63',dh:'#153158',nav:'#B8C6DB',navh:'#FFFFFF',navdim:'#8CA0BD',bg:'#EEF2F8',card:'#FFFFFF',bor:'#D6DEEB',line:'#E6EBF3',rh:'#EAF1FD',hint:'#F0F5FD',mut:'#53647D',btn:'#0B2545',btntx:'#FFFFFF'}},
+  lagoon:{nome:'Teal Profondo + Ambra', sw:['#0F2C33','#21616A','#2E9CA0','#EFA00F','#533946','#E6D1B4'], v:{acc:'#EFA00F',hov:'#DB900A',tint:'#FFF0CC',sub:'#0F2C33',strong:'#2E9CA0',alt:'#EFA00F',glow:'rgba(46,156,160,.35)',dark:'#0F2C33',dl:'#21616A',dh:'#21616A',nav:'#E6D1B4',navh:'#FFF6E6',navdim:'#A9CBCE',bg:'#F4EBDC',card:'#FFFBF4',bor:'#E6D1B4',line:'#EFE3CD',rh:'#FBF1DC',hint:'#FFF6E0',mut:'#533946',btn:'#EFA00F',btntx:'#0F2C33'}},
+  foresta:{nome:'Foresta: Verde + Terra', sw:['#1B4D3A','#2F7A62','#7FA870','#7A4A35','#4E2E20','#D9BC9B','#E8C9A0','#F3E5CC'], v:{acc:'#E8C9A0',hov:'#D9B683',tint:'#F3E5CC',sub:'#4E2E20',strong:'#7A4A35',alt:'#7FA870',glow:'rgba(122,74,53,.35)',dark:'#1B4D3A',dl:'#2F7A62',dh:'#2F7A62',nav:'#F3E5CC',navh:'#FFFFFF',navdim:'#B5D2BC',bg:'#F5EEDF',card:'#FBF8F0',bor:'#D9BC9B',line:'#EAE0CB',rh:'#F1E8D3',hint:'#F4EBD8',mut:'#4E2E20',btn:'#7A4A35',btntx:'#FFF3E2'}},
+  indaco:{nome:'Indaco + Pesca', sw:['#FFFFFF','#676F9D','#424769','#2D3250','#F9B17A'], v:{acc:'#F9B17A',hov:'#EE9E62',tint:'#FFE9D8',sub:'#2D3250',strong:'#676F9D',alt:'#F9B17A',glow:'rgba(103,111,157,.35)',dark:'#2D3250',dl:'#424769',dh:'#424769',nav:'#FFFFFF',navh:'#FFFFFF',navdim:'#B6BCDC',bg:'#FAFAFD',card:'#FFFFFF',bor:'#D9DBE8',line:'#E8E9F1',rh:'#FFF1E6',hint:'#FFF5EC',mut:'#676F9D',btn:'#F9B17A',btntx:'#2D3250'}},
+  warm:{nome:'Warm', sw:['#797D62','#9B9B7A','#F1DCA7','#FFCB69','#D08C60','#997B66'], v:{acc:'#FFCB69',hov:'#84583C',tint:'#FFF4DE',sub:'#434536',strong:'#BF8158',alt:'#D08C60',glow:'rgba(191,129,88,.35)',dark:'#434536',dl:'#696C55',dh:'#696C55',nav:'#FBF4E5',navh:'#FFFFFF',navdim:'#BCB8AA',bg:'#FDF8EF',card:'#FEFCF8',bor:'#F1DCA7',line:'#F8EED4',rh:'#FFD380',hint:'#FFF9ED',mut:'#67685E',btn:'#9B6847',btntx:'#FFFFFF'}},
+  futuristic:{nome:'Futuristic', sw:['#F72585','#7400B8','#3A0CA3','#4361EE','#4CC9F0','#80FFDB'], v:{acc:'#4CC9F0',hov:'#63009C',tint:'#D8F3FC',sub:'#3A0CA3',strong:'#7400B8',alt:'#F72585',glow:'rgba(116,0,184,.35)',dark:'#3A0CA3',dl:'#5D41B5',dh:'#5333B0',nav:'#D9FFF4',navh:'#FFFFFF',navdim:'#999ED4',bg:'#E8FFF8',card:'#F4FFFC',bor:'#80FFDB',line:'#C0FFED',rh:'#67D2F2',hint:'#EAF9FD',mut:'#6B49BA',btn:'#7400B8',btntx:'#FFFFFF'}},
+  vintage:{nome:'Vintage', sw:['#ECDBBA','#C84B31','#2D4263','#191919','#ECB365','#04293A'], v:{acc:'#ECB365',hov:'#032331',tint:'#FBEEDD',sub:'#191919',strong:'#04293A',alt:'#C84B31',glow:'rgba(4,41,58,.35)',dark:'#191919',dl:'#2D4263',dh:'#2D4263',nav:'#F9F4EA',navh:'#FFFFFF',navdim:'#9F9C96',bg:'#FBF8F2',card:'#FDFCF9',bor:'#ECDBBA',line:'#F5EDDD',rh:'#EFBF7D',hint:'#FDF6ED',mut:'#525252',btn:'#04293A',btntx:'#FFFFFF'}},
+  cool:{nome:'Cool', sw:['#BEE9E8','#62B6CB','#1B4965','#CAE9FF','#5FA8D3','#2F6690'], v:{acc:'#CAE9FF',hov:'#28577A',tint:'#F3FAFF',sub:'#1B4965',strong:'#2F6690',alt:'#5FA8D3',glow:'rgba(47,102,144,.35)',dark:'#1B4965',dl:'#4A7087',dh:'#3D657E',nav:'#EFF8FF',navh:'#FFFFFF',navdim:'#A7BCCA',bg:'#F5FBFF',card:'#FBFDFF',bor:'#BEE9E8',line:'#E0F4F5',rh:'#D2ECFF',hint:'#F9FCFF',mut:'#4C6A7E',btn:'#2F6690',btntx:'#FFFFFF'}},
+  natural:{nome:'Natural', sw:['#CB997E','#FFF1E6','#E7D8C9','#A5A58D','#B7B7A4','#997B66'], v:{acc:'#E7D8C9',hov:'#775949',tint:'#FAF6F3',sub:'#4C3E33',strong:'#AC826B',alt:'#CB997E',glow:'rgba(172,130,107,.35)',dark:'#4C3E33',dl:'#826957',dh:'#826957',nav:'#FFF1E6',navh:'#FFFFFF',navdim:'#C2B4A9',bg:'#FFF7F0',card:'#FFFBF8',bor:'#B7B7A4',line:'#DFDCD2',rh:'#EBDED1',hint:'#FCFAF9',mut:'#6D635C',btn:'#8C6956',btntx:'#FFFFFF'}},
+  traditional:{nome:'Traditional', sw:['#9F1804','#B36220','#C37F42','#615E3B','#3D2314','#E8C27D'], v:{acc:'#E8C27D',hov:'#871403',tint:'#FAF2E2',sub:'#3D2314',strong:'#9F1804',alt:'#B36220',glow:'rgba(159,24,4,.35)',dark:'#3D2314',dl:'#615E3B',dh:'#615E3B',nav:'#F8EDD8',navh:'#FFFFFF',navdim:'#AD9C8A',bg:'#FBF4E8',card:'#FDFAF4',bor:'#D5CCBA',line:'#EBE5DA',rh:'#EBCB90',hint:'#FCF8EF',mut:'#6E5A4F',btn:'#9F1804',btntx:'#FFFFFF'}},
+  soft:{nome:'Soft', sw:['#E2CFC4','#FAEDCB','#C9E4DE','#C6DEF1','#DBCDF0','#F9C5C9'], v:{acc:'#F9C5C9',hov:'#5A646E',tint:'#FEF2F3',sub:'#4B3B3C',strong:'#83929F',alt:'#C6DEF1',glow:'rgba(131,146,159,.35)',dark:'#4B3B3C',dl:'#72625B',dh:'#675753',nav:'#FAEDCB',navh:'#FFFFFF',navdim:'#BEB19B',bg:'#FCF4E0',card:'#FEFAF0',bor:'#C9E4DE',line:'#E6F0E8',rh:'#FACDCF',hint:'#FEF8F9',mut:'#6C6162',btn:'#6A7681',btntx:'#FFFFFF'}},
+  exclusive1:{nome:'Exclusive I', sw:['#8A716A','#583F3A','#13262F','#4F2430','#14173A','#071720'], v:{acc:'#917A73',hov:'#826E68',tint:'#E7E2E0',sub:'#071720',strong:'#14173A',alt:'#13262F',glow:'rgba(20,23,58,.35)',dark:'#071720',dl:'#8A716A',dh:'#8A716A',nav:'#DED7D5',navh:'#FFFFFF',navdim:'#888A8D',bg:'#EBE7E6',card:'#F6F4F3',bor:'#BFB9B7',line:'#DDD9D8',rh:'#A18E87',hint:'#F2EFEE',mut:'#455158',btn:'#917A73',btntx:'#071720'}},
+  dark:{nome:'Dark', sw:['#3E2C41','#5C527F','#3C415C','#B4A5A5','#222831','#151515'], v:{acc:'#B4A5A5',hov:'#A29494',tint:'#EEEBEB',sub:'#151515',strong:'#5C527F',alt:'#3C415C',glow:'rgba(92,82,127,.35)',dark:'#151515',dl:'#3E2C41',dh:'#3E2C41',nav:'#E8E4E4',navh:'#FFFFFF',navdim:'#949191',bg:'#F1EFEF',card:'#F9F7F7',bor:'#C8C4C4',line:'#E3E0E0',rh:'#BFB2B2',hint:'#F6F4F4',mut:'#505050',btn:'#B4A5A5',btntx:'#151515'}},
+  powerful:{nome:'Powerful', sw:['#DD1C1A','#FFF1D0','#F0C808','#086788','#06AED5','#1C1C1C'], v:{acc:'#06AED5',hov:'#059DC0',tint:'#C8EDF6',sub:'#1C1C1C',strong:'#AC8F06',alt:'#F0C808',glow:'rgba(172,143,6,.35)',dark:'#1C1C1C',dl:'#4E4B44',dh:'#403E39',nav:'#FFF1D0',navh:'#FFFFFF',navdim:'#A49C88',bg:'#FFF7E3',card:'#FFFBF2',bor:'#DBCFB3',line:'#EFE7D6',rh:'#2EBADA',hint:'#E1F5FA',mut:'#555555',btn:'#06AED5',btntx:'#1C1C1C'}},
+  popular:{nome:'Popular', sw:['#003049','#0A9396','#94D2BD','#FFB703','#F77F00','#D62828'], v:{acc:'#F77F00',hov:'#DE7200',tint:'#FDE3C7',sub:'#003049',strong:'#B78403',alt:'#FFB703',glow:'rgba(183,132,3,.35)',dark:'#003049',dl:'#315B6D',dh:'#244F63',nav:'#DFF2EB',navh:'#FFFFFF',navdim:'#86A4AA',bg:'#ECF7F3',card:'#F6FBF9',bor:'#94D2BD',line:'#CAE9DE',rh:'#F79328',hint:'#FEF0E0',mut:'#406476',btn:'#F77F00',btntx:'#003049'}},
+  exclusive2:{nome:'Exclusive II', sw:['#22223B','#4A4E69','#9A8C98','#C9ADA7','#F2E9E4','#C6AC8F'], v:{acc:'#C6AC8F',hov:'#B29B81',tint:'#F2EDE6',sub:'#22223B',strong:'#4A4E69',alt:'#C9ADA7',glow:'rgba(74,78,105,.35)',dark:'#22223B',dl:'#766C7C',dh:'#766C7C',nav:'#F2E9E4',navh:'#FFFFFF',navdim:'#9F99A0',bg:'#F7F2EF',card:'#FBF9F7',bor:'#D0C8C4',line:'#E8E3E0',rh:'#CEB8A0',hint:'#F8F5F2',mut:'#59596C',btn:'#C6AC8F',btntx:'#22223B'}},
+  romantic:{nome:'Romantic', sw:['#F3E7D7','#F7D7CD','#F8C7C9','#E0C0C7','#C7B9C5','#E5989B'], v:{acc:'#F8C7C9',hov:'#7A5253',tint:'#FDF3F3',sub:'#5C3D3E',strong:'#B27779',alt:'#E5989B',glow:'rgba(178,119,121,.35)',dark:'#5C3D3E',dl:'#7D6260',dh:'#745856',nav:'#F3E7D7',navh:'#FFFFFF',navdim:'#C8B6AB',bg:'#F8F1E7',card:'#FCF8F4',bor:'#C7B9C5',line:'#E4DCDF',rh:'#F9CFD0',hint:'#FEF8F9',mut:'#6C5959',btn:'#906062',btntx:'#FFFFFF'}},
+  halloween:{nome:'Halloween: Blu + Zucca', sw:['#021F59','#035AA6','#F28705','#F25C05','#000000'], v:{acc:'#F28705',hov:'#DA7A04',tint:'#FCE5C8',sub:'#021F59',strong:'#035AA6',alt:'#F25C05',glow:'rgba(3,90,166,.35)',dark:'#021F59',dl:'#394E78',dh:'#2A4170',nav:'#FEF4E8',navh:'#FFFFFF',navdim:'#999FAF',bg:'#FEF8F1',card:'#FFFCF9',bor:'#DAD2C8',line:'#EEE9E3',rh:'#F49A2C',hint:'#FDF1E1',mut:'#415782',btn:'#F28705',btntx:'#021F59'}},
+  tanzania:{nome:'Tanzania: Lava + Lichene', sw:['#3D3D3D','#EBECEE','#C4E326','#8A8C8F'], v:{acc:'#C4E326',hov:'#5F6063',tint:'#F2F9CF',sub:'#3D3D3D',strong:'#8A8C8F',alt:'#C4E326',glow:'rgba(138,140,143,.35)',dark:'#3D3D3D',dl:'#636464',dh:'#595959',nav:'#EBECEE',navh:'#FFFFFF',navdim:'#B0B0B2',bg:'#F3F4F5',card:'#F9FAFA',bor:'#CACBCD',line:'#E4E5E6',rh:'#CCE748',hint:'#F8FCE5',mut:'#636363',btn:'#707174',btntx:'#FFFFFF'}},
+  saffron:{nome:'Zafferano + Viola', sw:['#F8C662','#595082','#2C263F','#41644A','#213722'], v:{acc:'#F8C662',hov:'#1C2F1D',tint:'#FDF2DC',sub:'#2C263F',strong:'#213722',alt:'#595082',glow:'rgba(33,55,34,.35)',dark:'#2C263F',dl:'#41644A',dh:'#41644A',nav:'#FDEED0',navh:'#FFFFFF',navdim:'#A99E96',bg:'#FEF5E3',card:'#FEFAF2',bor:'#DACDB3',line:'#EEE6D6',rh:'#F9CE79',hint:'#FEF8EC',mut:'#615C6F',btn:'#213722',btntx:'#FFFFFF'}},
+  rosso:{nome:'Rosso + Grafite', sw:['#E22227','#C7080C','#6C0102','#440101','#222B31','#55666E'], v:{acc:'#E95256',hov:'#D24A4D',tint:'#FAD9DA',sub:'#440101',strong:'#6C0102',alt:'#C7080C',glow:'rgba(108,1,2,.35)',dark:'#440101',dl:'#222B31',dh:'#222B31',nav:'#F8CBCC',navh:'#FFFFFF',navdim:'#B07A7B',bg:'#FBE0E0',card:'#FDF0F1',bor:'#D5AFAF',line:'#EBD3D3',rh:'#EC6B6F',hint:'#FCEAEB',mut:'#734040',btn:'#E95256',btntx:'#440101'}},
+  petrolio:{nome:'Petrolio + Arancio (stimata)', sw:['#1B5F84','#F2E4C8','#E8622A','#14182B','#4BA8C4','#0E3B54'], v:{acc:'#E8622A',hov:'#D15826',tint:'#FADCD0',sub:'#14182B',strong:'#0E3B54',alt:'#1B5F84',glow:'rgba(14,59,84,.35)',dark:'#14182B',dl:'#45454E',dh:'#383944',nav:'#F2E4C8',navh:'#FFFFFF',navdim:'#999289',bg:'#F7EFDE',card:'#FBF7F0',bor:'#D0C4AC',line:'#E8E0D1',rh:'#EB7A4A',hint:'#FCECE5',mut:'#4F5260',btn:'#E8622A',btntx:'#14182B'}},
+};
+let palCorrente = 'turmeric';
+function applyPalette(key, silent) {
+  if (!PAL[key]) key = 'turmeric';
+  palCorrente = key;
+  const root = document.documentElement.style;
+  Object.keys(PAL[key].v).forEach(k => root.setProperty('--' + k, PAL[key].v[k]));
+  try { localStorage.setItem('depotrack-palette-' + CONFIG.id, key); } catch (e) {}
+  renderPalList();
+  if (!silent) showToast('Palette: ' + PAL[key].nome);
+}
+function renderPalList() {
+  document.getElementById('palList').innerHTML = Object.keys(PAL).map(k => `
+    <button class="pal-opt${k === palCorrente ? ' active' : ''}" data-pal="${k}" role="menuitem">
+      <span class="pal-chip">${PAL[k].sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>
+      <span>${PAL[k].nome}<small style="word-break:break-word;">${PAL[k].sw.map(c => c.toUpperCase()).join(' · ')}</small></span>
+    </button>`).join('');
+}
+const palPop = document.getElementById('palPop');
+const notifPop = document.getElementById('notifPop');
+document.getElementById('btnPalette').addEventListener('click', (e) => { e.stopPropagation(); notifPop.classList.remove('open'); document.getElementById('bgPop').classList.remove('open'); palPop.classList.toggle('open'); });
+palPop.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('.pal-opt');
+  if (b) applyPalette(b.dataset.pal);
+});
+document.addEventListener('click', () => { palPop.classList.remove('open'); notifPop.classList.remove('open'); document.getElementById('bgPop').classList.remove('open'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { palPop.classList.remove('open'); notifPop.classList.remove('open'); document.getElementById('bgPop').classList.remove('open'); } });
+let palSalvata = null;
+try { palSalvata = localStorage.getItem('depotrack-palette-' + CONFIG.id); } catch (e) {}
+applyPalette(palSalvata || CONFIG.paletteIniziale, true);
+
+// ============================================================
+// PROMEMORIA RICHIAMI E SCADENZE (simulati: WhatsApp / email)
+// ============================================================
+const msgBd = document.getElementById('modalMsg');
+let msgCanale = 'wa';
+let msgKeys = [];
+function chiudiPopExcept(keep) {
+  ['palPop', 'notifPop', 'bgPop', 'logoPop', 'tipoPop'].forEach(id => { if (id !== keep) { const e = document.getElementById(id); if (e) e.classList.remove('open'); } });
+}
+function renderNotif() {
+  const list = urgenti();
+  document.getElementById('notifList').innerHTML = list.map(x => {
+    const stt = statoScadenza(x.g);
+    const sent = !!inviati[x.key];
+    return `<div class="notif-row">
+      <span class="pill" style="${pillStyle[stt]}">${stt === 'Scaduta' ? 'Scaduto' : 'In scadenza'}</span>
+      <div class="grow"><strong>${esc(x.tipo)}</strong> · ${esc(x.soggetto)}<small>${testoGiorni(x.g)} · ${fmtData(x.scad)}</small></div>
+      <button class="btn-mini${sent ? ' done' : ''}" data-key="${x.key}">${sent ? '✓ Inviato' : 'Invia'}</button>
+    </div>`;
+  }).join('') || '<div style="padding:14px 6px; color:var(--mut); font-size:13px;">Nessuna scadenza nei prossimi 30 giorni. 🎉</div>';
+  const daInviare = list.filter(x => !inviati[x.key]).length;
+  const bt = document.getElementById('notifTutti');
+  bt.textContent = daInviare ? 'Invia tutti i promemoria (' + daInviare + ')' : 'Tutti i promemoria inviati ✓';
+  bt.style.opacity = daInviare ? '1' : '.5';
+}
+function renderMsg() {
+  const it = urgenti().find(x => x.key === msgKeys[0]);
+  if (!it) { msgBd.classList.remove('open'); return; }
+  const quando = testoGiorni(it.g).replace(/^./, c => c.toUpperCase()) + ' (' + fmtData(it.scad) + ')';
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.ch === msgCanale));
+  const nome = CONFIG.nome;
+  if (msgCanale === 'wa') {
+    const testo = it.int
+      ? 'Promemoria interno\n' + it.tipo + ' · ' + it.cliente + '\n' + quando + '\nRispondi OK per confermare la presa in carico.'
+      : 'Gentile ' + it.cliente + ',\n' + it.tipo + ' · ' + it.mezzo + '\n' + quando + '\nRispondi a questo messaggio per prenotare un appuntamento.';
+    document.getElementById('msgPreview').innerHTML = '<div class="bubble">🔧 <b>' + esc(nome) + '</b> — DepoTrack\n' + esc(testo) + '</div>';
+  } else {
+    const dest = it.int ? 'responsabile@esempio.it' : 'cliente@esempio.it';
+    const ogg = '[' + nome + '] ' + it.tipo + ' – ' + (it.int ? it.cliente : it.mezzo);
+    const corpo = it.int
+      ? 'Promemoria interno: ' + it.tipo + ' di ' + it.cliente + '.\n' + quando
+      : 'Gentile ' + it.cliente + ',\nle ricordiamo che per ' + it.mezzo + ' è in programma: ' + it.tipo + '.\n' + quando + '\nPer prenotare può rispondere a questa email o chiamarci.';
+    document.getElementById('msgPreview').innerHTML = '<div class="mailbox"><div><b>A:</b> ' + dest + '</div><div><b>Oggetto:</b> ' + esc(ogg) + '</div><hr><div style="white-space:pre-wrap;">' + esc(corpo) + '</div></div>';
+  }
+  document.getElementById('msgNote').textContent = it.int
+    ? 'Destinatario: responsabile officina (indirizzo di esempio). Messaggio simulato.'
+    : 'Destinatario: cliente (numero e indirizzo di esempio). Messaggio simulato.';
+}
+document.getElementById('btnNotif').addEventListener('click', (e) => {
+  e.stopPropagation();
+  chiudiPopExcept('notifPop');
+  renderNotif();
+  notifPop.classList.toggle('open');
+});
+notifPop.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('.btn-mini');
+  if (!b || b.classList.contains('done')) return;
+  msgKeys = [b.dataset.key];
+  msgCanale = 'wa';
+  renderMsg();
+  notifPop.classList.remove('open');
+  msgBd.classList.add('open');
+});
+document.getElementById('notifTutti').addEventListener('click', () => {
+  const list = urgenti().filter(x => !inviati[x.key]);
+  if (!list.length) return;
+  list.forEach(x => { inviati[x.key] = true; });
+  renderNotif(); updateNotifBadge();
+  showToast(list.length + ' promemoria inviati (simulazione)');
+});
+wireModal(msgBd, 'msgAnnulla');
+document.querySelector('.seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-ch]');
+  if (b) { msgCanale = b.dataset.ch; renderMsg(); }
+});
+document.getElementById('msgInvia').addEventListener('click', () => {
+  msgKeys.forEach(k => { inviati[k] = true; });
+  msgBd.classList.remove('open');
+  renderNotif(); updateNotifBadge();
+  showToast('Promemoria inviato via ' + (msgCanale === 'wa' ? 'WhatsApp' : 'email') + ' (simulazione)');
+});
+
+// ============================================================
+// TIPO DI ATTIVITÀ — menu (meccanica, gommista, revisione, carrozzeria)
+// ============================================================
+const tipoPop = document.getElementById('tipoPop');
+document.getElementById('btnTipo').addEventListener('click', (e) => {
+  e.stopPropagation();
+  chiudiPopExcept('tipoPop');
+  renderTipoList();
+  tipoPop.classList.toggle('open');
+});
+tipoPop.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('.pal-opt');
+  if (b) { setTipo(b.dataset.tipo); tipoPop.classList.remove('open'); }
+});
+['btnPalette', 'btnBg', 'btnLogo'].forEach(id => document.getElementById(id).addEventListener('click', () => tipoPop.classList.remove('open')));
+document.addEventListener('click', () => tipoPop.classList.remove('open'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipoPop.classList.remove('open'); });
+
+// ============================================================
+// SFONDI — menu, intensità, salvataggio
+// ============================================================
+const bgPop = document.getElementById('bgPop');
+const bgLayer = document.getElementById('bgLayer');
+let bgCorrente = '';
+let bgOp = 0.2;
+function maskCss(el, url, tile) {
+  const v = url ? 'url("' + url + '")' : 'none';
+  el.style.webkitMaskImage = v; el.style.maskImage = v;
+  const sz = tile ? '120px 120px' : 'cover', rp = tile ? 'repeat' : 'no-repeat';
+  el.style.webkitMaskSize = sz; el.style.maskSize = sz;
+  el.style.webkitMaskRepeat = rp; el.style.maskRepeat = rp;
+}
+function applyBg(key, op, silent) {
+  const b = BGS[key];
+  if (!b) {
+    bgCorrente = '';
+    document.body.classList.remove('hasbg');
+    maskCss(bgLayer, '', false);
+  } else {
+    bgCorrente = key;
+    bgOp = (typeof op === 'number') ? op : b.op;
+    maskCss(bgLayer, b.src, !!b.tile);
+    bgLayer.style.opacity = bgOp;
+    document.body.classList.add('hasbg');
+  }
+  try { localStorage.setItem('depotrack-bg-' + CONFIG.id, JSON.stringify({k: bgCorrente, o: bgOp})); } catch (e) {}
+  renderBgList();
+  if (!silent) showToast(bgCorrente ? 'Sfondo: ' + BGS[bgCorrente].nome : 'Sfondo: nessuno');
+}
+function renderBgList() {
+  document.getElementById('bgSlider').style.display = bgCorrente ? '' : 'none';
+  document.getElementById('bgRange').value = Math.round(bgOp * 100);
+  document.getElementById('bgVal').textContent = Math.round(bgOp * 100) + '%';
+  const rows = [{k:'', nome:'Nessuno (colore pieno)'}].concat(Object.keys(BGS).map(k => ({k, nome:BGS[k].nome})));
+  document.getElementById('bgList').innerHTML = rows.map(r => `
+    <button class="pal-opt${r.k === bgCorrente ? ' active' : ''}" data-bg="${r.k}" role="menuitem">
+      <span class="bgt${r.k && BGS[r.k].tile ? ' tile' : ''}"><i data-t="${r.k}"></i></span>
+      <span>${r.nome}</span>
+    </button>`).join('');
+  bgList.querySelectorAll('.bgt i').forEach(i => {
+    const b = BGS[i.dataset.t];
+    if (b) { maskCss(i, b.src, !!b.tile); i.style.webkitMaskSize = i.style.maskSize = b.tile ? '30px 30px' : 'cover'; i.style.opacity = Math.min(1, b.op * 2.2 + 0.1); }
+  });
+}
+const bgList = document.getElementById('bgList');
+document.getElementById('btnBg').addEventListener('click', (e) => {
+  e.stopPropagation();
+  palPop.classList.remove('open'); notifPop.classList.remove('open');
+  bgPop.classList.toggle('open');
+});
+bgPop.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('.pal-opt');
+  if (b) applyBg(b.dataset.bg);
+});
+document.getElementById('bgRange').addEventListener('input', (e) => {
+  bgOp = e.target.value / 100;
+  bgLayer.style.opacity = bgOp;
+  document.getElementById('bgVal').textContent = e.target.value + '%';
+  try { localStorage.setItem('depotrack-bg-' + CONFIG.id, JSON.stringify({k: bgCorrente, o: bgOp})); } catch (er) {}
+});
+let bgSalvato = null;
+try { bgSalvato = JSON.parse(localStorage.getItem('depotrack-bg-' + CONFIG.id) || 'null'); } catch (e) {}
+if (bgSalvato && typeof bgSalvato.k === 'string') applyBg(bgSalvato.k, bgSalvato.o, true);
+else applyBg(CONFIG.sfondoIniziale || '', null, true);
+
+(function(){
+  const logoPop = document.getElementById('logoPop');
+  const kLogo = 'depotrack-logo-' + CONFIG.id, kNome = 'depotrack-nome-' + CONFIG.id;
+  let logo = '';
+  try { logo = localStorage.getItem(kLogo) || ''; } catch (e) {}
+  try { const n = localStorage.getItem(kNome); if (n) CONFIG.nome = n; } catch (e) {}
+  const el = document.getElementById('brandLogo');
+  const stBase = el.getAttribute('style');
+  function render(){
+    const nome = (CONFIG.nome || '').trim() || 'LA TUA AZIENDA';
+    document.getElementById('brandNome').textContent = nome;
+    document.title = 'DepoTrack — ' + nome;
+    if (logo) {
+      el.setAttribute('style', 'height:38px; max-width:104px; border-radius:6px; background:#fff; padding:3px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; overflow:hidden;');
+      el.innerHTML = '';
+      const im = document.createElement('img'); im.alt = ''; im.src = logo;
+      im.style.cssText = 'max-height:100%; max-width:100%; object-fit:contain; display:block;';
+      el.appendChild(im);
+    } else {
+      el.setAttribute('style', stBase);
+      el.textContent = (nome.charAt(0) || CONFIG.sigla).toUpperCase();
+    }
+    const pv = document.getElementById('lgPrev');
+    pv.innerHTML = logo ? '<img alt="" src="' + logo + '">' : '<span>Nessun logo caricato</span>';
+  }
+  const inp = document.getElementById('lgNome');
+  inp.value = CONFIG.nome;
+  inp.addEventListener('input', () => {
+    CONFIG.nome = inp.value;
+    try { localStorage.setItem(kNome, inp.value); } catch (e) {}
+    render();
+  });
+  document.getElementById('lgCarica').addEventListener('click', () => document.getElementById('lgFile').click());
+  document.getElementById('lgFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const M = 360, w0 = im.naturalWidth || im.width || M, h0 = im.naturalHeight || im.height || M;
+        const s = Math.min(1, M / Math.max(w0, h0));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * s)); c.height = Math.max(1, Math.round(h0 * s));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        try { logo = c.toDataURL('image/png'); } catch (er) { logo = fr.result; }
+        try { localStorage.setItem(kLogo, logo); } catch (er) {}
+        render();
+      };
+      im.onerror = () => { alert('Immagine non leggibile: prova con un PNG o un JPG.'); };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+    e.target.value = '';
+  });
+  document.getElementById('lgToglie').addEventListener('click', () => {
+    logo = ''; try { localStorage.removeItem(kLogo); } catch (e) {}
+    render();
+  });
+  document.getElementById('btnLogo').addEventListener('click', (e) => {
+    e.stopPropagation();
+    palPop.classList.remove('open'); notifPop.classList.remove('open'); bgPop.classList.remove('open');
+    logoPop.classList.toggle('open');
+  });
+  logoPop.addEventListener('click', (e) => e.stopPropagation());
+  ['btnPalette','btnBg','btnNotif'].forEach(id => document.getElementById(id).addEventListener('click', () => logoPop.classList.remove('open')));
+  document.addEventListener('click', () => logoPop.classList.remove('open'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') logoPop.classList.remove('open'); });
+  render();
+})();
+</script>
+
+</body>
+</html>
