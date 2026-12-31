@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DepoTrack Officina — Demo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script>/* demo: nessuna richiesta di rete verso l'esterno */
+(function(){var f=window.fetch;if(!f)return;window.fetch=function(u){var s=String(u&&u.url||u);if(/^(https?:)?\/\//i.test(s))return Promise.reject(new Error('rete disattivata nella demo'));return f.apply(this,arguments)}})();
+</script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 *{box-sizing:border-box;}
 :root{--acc:#FFBE0B;--hov:#E6AB00;--tint:#FFF3CC;--sub:#5C4300;--strong:#FFBE0B;--alt:#FFBE0B;--glow:rgba(255,190,11,.35);--dark:#2A2312;--dl:#43391F;--dh:#382E19;--nav:#CDBF9B;--navh:#F3E7C4;--navdim:#A8986F;--bg:#F7F1E1;--card:#FFFBF0;--bor:#E6DBBE;--line:#F0E8D2;--rh:#FBF3DC;--hint:#FFF8E1;--mut:#7A6B4A;--btn:#FFBE0B;--btntx:#2A2312;}
 .notif-row{display:flex; align-items:center; gap:10px; padding:10px 6px; border-bottom:1px solid var(--line); font-size:13px;}

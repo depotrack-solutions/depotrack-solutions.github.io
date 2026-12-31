@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DepoTrack per Autoscuola — Demo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script>/* demo: nessuna richiesta di rete verso l'esterno */
+(function(){var f=window.fetch;if(!f)return;window.fetch=function(u){var s=String(u&&u.url||u);if(/^(https?:)?\/\//i.test(s))return Promise.reject(new Error('rete disattivata nella demo'));return f.apply(this,arguments)}})();
+</script>
 <meta name="theme-color" content="#06070A">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Stile glass / neon — stesso sistema del gestionale magazzino Pagliani */
 :root{--acc:#3D5AFE;--acc2:#FF2FA3;--acc3:#FF8A1E;--acc4:#AEB6C2;--onAcc:#fff;--g:#FF2FA3;--r:14px;--d:1;--side-w:248px}

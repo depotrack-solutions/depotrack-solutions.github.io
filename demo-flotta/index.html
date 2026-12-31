@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DepoTrack · Demo gestione flotta</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Instrument+Sans:wght@400;600&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=Sora:wght@500;700;800&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Oxanium:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script>/* demo: nessuna richiesta di rete verso l'esterno */
+(function(){var f=window.fetch;if(!f)return;window.fetch=function(u){var s=String(u&&u.url||u);if(/^(https?:)?\/\//i.test(s))return Promise.reject(new Error('rete disattivata nella demo'));return f.apply(this,arguments)}})();
+</script>
 <style>
 /* Concept: un deposito di notte visto dall'alto-inclinato. Vetro, luce che segue il puntatore, blocchi con spessore vero.
    Tutto ciò che cambia (palette, font, stile) passa dai token qui sotto. */
@@ -1137,8 +1140,8 @@ body.mon main{padding-top:64px}
   <div class="res" id="cres"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="../vendor/xlsx.full.min.js"></script>
+<script src="../demo/vendor/jspdf.umd.min.js"></script>
 <script>
 /* ============================================================
    DEMO DepoTrack Solutions: database finto in memoria
@@ -2278,6 +2281,8 @@ function renderWx(d,city){
   $('#wxD').innerHTML=esc(WMO[d.weather_code]||'--')+'<br>📍 '+esc(city)+' · 💧'+Math.round(d.relative_humidity_2m)+'% · 💨'+Math.round(d.wind_speed_10m)+' km/h · ST '+Math.round(d.apparent_temperature)+'°';
 }
 function wxFetch(lat,lon,city){
+  return Promise.resolve({c:{temperature_2m:11,relative_humidity_2m:72,apparent_temperature:9,weather_code:3,wind_speed_10m:8},city:'Milano (demo)'});
+
   var p='current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto';
   if(lat)return fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&'+p).then(function(r){return r.json()}).then(function(d){if(!d.current)throw 0;return {c:d.current,city:'La tua posizione'}});
   return fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city.split(',')[0])+'&count=1&language=it').then(function(r){return r.json()}).then(function(g){
@@ -4053,21 +4058,16 @@ buildFab();
 
 /* ---------- contatto: modulo che arriva per email (FormSubmit, gratuito) e, se attivato, su WhatsApp (CallMeBot) ---------- */
 var MAIL_TO='depotrack-solutions@proton.me';
-var CMB_KEY='2919507';
-var NTFY_TOPIC='depotrack-42a70829f1';   /* notifica sul telefono di Mauro con l'app ntfy */   /* chiave CallMeBot: vuota = solo email */
+var CMB_KEY='';
+var NTFY_TOPIC='';   /* notifica sul telefono di Mauro con l'app ntfy */   /* chiave CallMeBot: vuota = solo email */
 function openContatto(){
-  var tel=matchMedia('(pointer:coarse)').matches;
-  var f=function(id,l,t,ph){return '<div><div class="lab">'+l+'</div><input class="field" id="ct-'+id+'" type="'+t+'" placeholder="'+ph+'" autocomplete="'+({n:'name',a:'organization',t:'tel',e:'email'}[id]||'off')+'"></div>'};
-  var waB='<a class="ibtn ctwa" href="'+waLink()+'" target="_blank" rel="noopener">💬 Scrivimi su WhatsApp'+(tel?'':' <small>(da PC serve WhatsApp Web)</small>')+'</a>';
-  var M=modal({title:'La voglio con i miei mezzi',html:
-    '<div class="sub2" style="margin:0">Preparo la demo con i vostri mezzi, le vostre corsie e il vostro logo. Lasciami un recapito e ti richiamo io al più presto.</div>'
-    +(tel?waB+'<div class="ctor"><span>oppure lascia i tuoi dati</span></div>':'')
-    +'<div class="frm">'+f('n','Nome e cognome','text','es. Mario Rossi')+f('a','Azienda','text','es. Trasporti Rossi Srl')+f('t','Telefono','tel','es. 333 123 4567')+f('e','Email (facoltativa)','email','nome@azienda.it')
-    +'<div><div class="lab">Messaggio (facoltativo)</div><textarea class="field" id="ct-m" rows="3" placeholder="Quanti mezzi avete, cosa vi serve…"></textarea></div><div class="sub2" id="ct-s" style="margin:0"></div></div>'
-    +(tel?'':'<div class="ctor"><span>oppure</span></div>'+waB)
-    +'<div class="sub2" style="margin:0;font-size:12px">Mauro Baravaglio · DepoTrack Solutions · +39 392 448 2167 · '+MAIL_TO+'</div>',
-    foot:[{label:'Annulla'},{label:'Ricontattatemi',cls:'pri',keep:true,fn:function(){inviaContatto(M)}}]});
-  if(CLIENTE)$('#ct-a',M.el).value=CLIENTE;
+  var waB='<a class="ibtn ctwa" href="'+waLink()+'" target="_blank" rel="noopener">💬 Scrivimi su WhatsApp</a>';
+  var mb='<a class="ibtn" href="mailto:'+MAIL_TO+'?subject='+encodeURIComponent('Demo DepoTrack'+(CLIENTE?' · '+CLIENTE:''))+'" style="display:block;text-align:center;margin-top:8px">✉️ Scrivimi una email</a>';
+  modal({title:'La voglio con i miei mezzi',html:
+    '<div class="sub2" style="margin:0">Preparo la demo con i vostri mezzi, le vostre corsie e il vostro logo. Scrivimi o chiamami: ti rispondo io.</div>'
+    +waB+mb
+    +'<div class="sub2" style="margin:10px 0 0;font-size:12px">Mauro Baravaglio · DepoTrack Solutions · +39 392 448 2167 · '+MAIL_TO+'</div>',
+    foot:[{label:'Chiudi'}]});
 }
 function inviaContatto(M){
   var g=function(k){return $('#ct-'+k,M.el).value.trim()},st=$('#ct-s',M.el);
